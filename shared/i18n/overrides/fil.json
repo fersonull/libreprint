@@ -147,5 +147,10 @@
   "settings_theme": "Hitsura",
   "theme_light": "Maliwanag",
   "theme_dark": "Madilim",
-  "theme_system": "Auto"
+  "theme_system": "Auto",
+  "install_title": "I-install ang libreprint",
+  "install_body": "Buksan mula sa home screen, parang app.",
+  "install_ios": "Pindutin ang Share, saka Add to Home Screen.",
+  "install_button": "I-install",
+  "install_dismiss": "Huwag muna"
 }
