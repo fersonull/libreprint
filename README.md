@@ -81,7 +81,7 @@ One command starts the production server and the public zrok link, rebuilding fi
 iwr -useb https://raw.githubusercontent.com/fersonull/libreprint/main/scripts/start.ps1 | iex
 ```
 
-It opens the staff dashboard and prints the staff, shop Wi-Fi and customer addresses. To stop, close the minimized "libreprint server" and "libreprint link" windows. Settings: `LIBREPRINT_DIR` (project folder, default `C:\Dev\printqueue`), `LIBREPRINT_ZROK_NAME` (reserved zrok name, default `libreprint`), `LIBREPRINT_ZROK` (path to the zrok executable).
+It opens the staff dashboard and prints the staff, shop Wi-Fi and customer addresses. The server and link run in the background with no window; to stop them, run `powershell -ExecutionPolicy Bypass -File scripts\libreprint.ps1 stop`. Settings: `LIBREPRINT_DIR` (project folder, default `C:\Dev\printqueue`), `LIBREPRINT_ZROK_NAME` (reserved zrok name, default `libreprint`), `LIBREPRINT_ZROK` (path to the zrok executable).
 
 ### Customer site (optional)
 
