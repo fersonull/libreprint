@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { ArrowRight, Settings } from "lucide-react";
 import { LibrePrintLogo } from "@/shared/components/logo";
 import { Button } from "@/shared/components/ui/button";
+import { Skeleton } from "@/shared/components/ui/skeleton";
 import { useI18n } from "@/shared/lib/i18n";
 import { ALL_SHOPS, useOnline } from "../shop";
 
@@ -29,6 +30,7 @@ function ShopRow({ name, area, shop }: (typeof ALL_SHOPS)[number]) {
           {t(online === null ? "shop_checking" : online ? "shop_online" : "shop_offline")}
         </p>
       </div>
+      {online === null && <Skeleton className="h-11 w-36 rounded-full" />}
       {online && (
         <Button asChild className="h-11">
           <Link href={shop.uploadHref} aria-label={`${t("shop_send")}: ${name}`}>

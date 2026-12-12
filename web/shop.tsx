@@ -2,6 +2,7 @@
 
 import { Suspense, useCallback, useEffect, useState, type ReactNode } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import { UploadSkeleton } from "@/shared/components/skeletons";
 import { ShopProvider, shopFetch, type Shop } from "@/shared/lib/shop";
 import { SHOPS } from "./shops";
 
@@ -34,7 +35,14 @@ function Gate({ children }: { children: (shop: Shop) => ReactNode }) {
 /** Renders a customer page for the shop named in ?shop=. */
 export function ForShop({ children }: { children: (shop: Shop) => ReactNode }) {
   return (
-    <Suspense>
+    // What the exported HTML shows until the script has read ?shop=.
+    <Suspense
+      fallback={
+        <main className="mx-auto w-full max-w-2xl px-4 pt-24 sm:px-6">
+          <UploadSkeleton />
+        </main>
+      }
+    >
       <Gate>{children}</Gate>
     </Suspense>
   );

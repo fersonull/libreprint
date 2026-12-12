@@ -18,11 +18,12 @@ import type { getOverview, TicketSummary } from "../queries";
 import { LiveRefresh } from "@/shared/components/live-refresh";
 import { plural, timeAgo, when } from "../format";
 import { DocumentNames } from "../document-names";
+import { Skeleton } from "@/shared/components/ui/skeleton";
 
 // recharts is ~150 KB gzipped; loading it after the page lets the first sign-in land without waiting for it.
 const DailyChart = dynamic(() => import("./daily-chart").then((m) => m.DailyChart), {
   ssr: false,
-  loading: () => <div className="h-[280px]" />,
+  loading: () => <Skeleton className="h-[280px]" />,
 });
 
 type OverviewData = ReturnType<typeof getOverview>;
