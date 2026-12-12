@@ -1,13 +1,16 @@
 "use client";
 
 import type { ReactNode } from "react";
+import Link from "next/link";
 import { Navbar } from "@/shared/components/navbar";
 import { useI18n } from "@/shared/lib/i18n";
+import { useShop } from "@/shared/lib/shop";
 import { UploadForm } from "./upload-form";
 
 /** `after` renders under the form; the route fills it (e.g. the ticket lookup) so upload stays independent. */
 export function UploadPage({ after }: { after?: ReactNode }) {
   const { t } = useI18n();
+  const { howToHref } = useShop();
 
   return (
     // pb-24 on phones keeps the page's end clear of the form's fixed submit bar
@@ -19,6 +22,9 @@ export function UploadPage({ after }: { after?: ReactNode }) {
           <h1 className="text-[22px] font-[650] tracking-[-0.02em] text-balance text-foreground">
             {t("upload_title")}
           </h1>
+          <Link href={howToHref} className="mt-1 inline-block py-1 text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground">
+            {t("howto_new")}
+          </Link>
         </header>
 
         <UploadForm />

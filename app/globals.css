@@ -202,3 +202,25 @@ input, textarea { caret-color: var(--paint); }
     scroll-behavior: auto !important;
   }
 }
+/* How-to guide: the step entrance, and the ring showing where to tap on a sample screen. */
+@keyframes howto-in { from { opacity: 0; transform: translateY(8px); } }
+@keyframes howto-fade { from { opacity: 0; } }
+@keyframes howto-popup { from { opacity: 0; transform: scale(0.95); } }
+@keyframes howto-ripple { from { opacity: 0.6; transform: scale(0.4); } to { opacity: 0; transform: scale(1.6); } }
+.howto-popup { animation: howto-popup 200ms cubic-bezier(0.23, 1, 0.32, 1) both; }
+.howto-cursor, .howto-content { transition: transform 700ms cubic-bezier(0.77, 0, 0.175, 1); }
+.howto-pointer { transform-origin: 20% 20%; transition: transform 140ms cubic-bezier(0.23, 1, 0.32, 1); }
+.howto-ripple { opacity: 0; }
+.howto-cursor[data-press] .howto-pointer { transform: scale(0.8); }
+.howto-cursor[data-press] .howto-ripple { animation: howto-ripple 400ms cubic-bezier(0.23, 1, 0.32, 1) both; }
+.howto-in { animation: howto-in 250ms cubic-bezier(0.23, 1, 0.32, 1) both; }
+[data-tap] { outline: 3px solid var(--ill-accent); outline-offset: 3px; transition: scale 140ms cubic-bezier(0.23, 1, 0.32, 1); }
+[data-tap][data-press] { scale: 0.95; }
+
+@media (prefers-reduced-motion: reduce) {
+  .howto-cursor, .howto-content, .howto-pointer, [data-tap] { transition: none; }
+  [data-tap][data-press] { scale: none; }
+  .howto-popup { animation: howto-fade 200ms ease both; }
+  .howto-cursor[data-press] .howto-ripple { animation: none; }
+  .howto-in { animation: howto-fade 200ms ease both; }
+}

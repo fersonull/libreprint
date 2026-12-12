@@ -2,11 +2,10 @@
 
 import React, { useState, useRef } from "react";
 import { useRouter } from "next/navigation";
-import { X, Plus, AlertCircle, Ticket as TicketIcon } from "lucide-react";
+import { X, AlertCircle, Ticket as TicketIcon } from "lucide-react";
 import { useI18n } from "@/shared/lib/i18n";
 import { shopFetch, useShop } from "@/shared/lib/shop";
 import { ConfirmDialog } from "@/shared/components/confirm-dialog";
-import { PrinterScene } from "@/shared/components/illustrations";
 import { cn } from "@/shared/lib/utils";
 import { Alert, AlertAction, AlertDescription } from "@/shared/components/ui/alert";
 import { Badge } from "@/shared/components/ui/badge";
@@ -16,6 +15,7 @@ import { Field, FieldDescription, FieldLabel } from "@/shared/components/ui/fiel
 import { Input } from "@/shared/components/ui/input";
 import { Separator } from "@/shared/components/ui/separator";
 import { Spinner } from "@/shared/components/ui/spinner";
+import { DropZoneFace } from "./drop-zone-face";
 import { FileList } from "./file-list";
 import { FileName } from "@/shared/components/file-glyph";
 import { PrintSettings } from "./print-settings";
@@ -342,15 +342,7 @@ export function UploadForm() {
               }}
               className="sr-only"
             />
-            <PrinterScene
-              active={isDragging}
-              className={cn("w-auto shrink-0", fileList.length > 0 ? "mb-1 h-16" : "mb-3 h-28 sm:h-32")}
-            />
-            <span className="inline-flex items-center gap-1.5 text-sm font-medium text-foreground">
-              {fileList.length > 0 && <Plus className="size-4" aria-hidden="true" />}
-              {t("drag_drop_title")}
-            </span>
-            <span className="text-xs text-pretty text-muted-foreground">{t("drag_drop_subtitle")}</span>
+            <DropZoneFace compact={fileList.length > 0} active={isDragging} />
           </label>
 
           {fileList.length > 0 && (
