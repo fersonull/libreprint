@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { SubmitAnotherLink, TicketNotFound, TicketTracker } from "@/features/ticket";
 import { Navbar } from "@/shared/components/navbar";
-import { Spinner } from "@/shared/components/ui/spinner";
+import { TicketSkeleton } from "@/shared/components/skeletons";
 import { shopFetch, type Shop } from "@/shared/lib/shop";
 import type { PrintFile, Ticket } from "@/shared/server/db";
 import { ShopOffline } from "../../offline";
@@ -30,7 +30,7 @@ function Lookup({ shop, code }: { shop: Shop; code: string }) {
     void load();
   }, [load]);
 
-  if (state === "loading") return <Spinner className="mx-auto mt-16 size-6" />;
+  if (state === "loading") return <TicketSkeleton />;
   if (state === "missing" || state === "limited") return <TicketNotFound code={code} limited={state === "limited"} />;
   if (state === "unreachable") return <ShopOffline />;
   return (

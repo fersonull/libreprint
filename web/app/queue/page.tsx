@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState, type ComponentProps } from "react";
 import { useSearchParams } from "next/navigation";
 import { QueueBoard } from "@/features/ticket";
 import { Navbar } from "@/shared/components/navbar";
-import { Spinner } from "@/shared/components/ui/spinner";
+import { QueueSkeleton } from "@/shared/components/skeletons";
 import { shopFetch, type Shop } from "@/shared/lib/shop";
 import { ShopOffline } from "../../offline";
 import { ForShop } from "../../shop";
@@ -41,7 +41,7 @@ function QueueView({ shop }: { shop: Shop }) {
         ) : board ? (
           <QueueBoard waiting={board.waiting} ready={board.ready} paging={board} onRefresh={load} />
         ) : (
-          <Spinner className="mx-auto size-6" />
+          <QueueSkeleton />
         )}
       </main>
     </div>

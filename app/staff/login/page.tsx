@@ -1,6 +1,6 @@
 import { Suspense } from "react";
-import { Loader2 } from "lucide-react";
 import { Navbar } from "@/shared/components/navbar";
+import { FormSkeleton } from "@/shared/components/skeletons";
 import { LoginForm } from "@/features/auth";
 
 export default function StaffLoginPage() {
@@ -9,14 +9,7 @@ export default function StaffLoginPage() {
       <Navbar currentPath="/staff/login" isStaff />
 
       <main className="flex flex-1 items-start justify-center px-4 pt-10 pb-16 sm:items-center sm:pt-0">
-        <Suspense
-          fallback={
-            <div className="py-16 text-center text-sm text-muted-foreground">
-              <Loader2 className="mx-auto mb-2 h-5 w-5 animate-spin" aria-hidden="true" />
-              Loading…
-            </div>
-          }
-        >
+        <Suspense fallback={<FormSkeleton />}>
           <LoginForm />
         </Suspense>
       </main>
