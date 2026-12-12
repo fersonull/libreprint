@@ -13,11 +13,18 @@
 # Optional settings (environment variables):
 #   LIBREPRINT_DIR        project folder              (default: this script's folder, else C:\Dev\printqueue)
 #   LIBREPRINT_ZROK_NAME  reserved zrok name           (default: libreprint)
-#   LIBREPRINT_ZROK       path to zrok2.exe / zrok.exe (default: found on PATH, else C:\zrok2\zrok2.exe)
+#   LIBREPRINT_ZROK       path to zrok2.exe / zrok.exe, or "none" (default: found on PATH, else C:\zrok2\zrok2.exe)
+#   LIBREPRINT_PORT       port for the shop app       (default: 3000)
+#
+# Shops set up with scripts\install.ps1 use the "libreprint" command, which calls this.
 
 & {
   $ErrorActionPreference = "Stop"
-  $port = 3000
+  # Settings saved by "libreprint setup"; environment variables win.
+  $saved = $null
+  $savedFile = Join-Path $env:LOCALAPPDATA "libreprint\config.json"
+  if (Test-Path $savedFile) { try { $saved = ConvertFrom-Json (Get-Content $savedFile -Raw) } catch {} }
+  $port = if ($env:LIBREPRINT_PORT) { [int]$env:LIBREPRINT_PORT } elseif ($saved.port) { [int]$saved.port } else { 3000 }
 
   function Say($text, $color = "Gray") { Write-Host "  $text" -ForegroundColor $color }
   function Fail($text) { Write-Host "  $text" -ForegroundColor Red; Write-Host ""; return }
@@ -38,12 +45,20 @@
 
   $zrok = if ($env:LIBREPRINT_ZROK) { $env:LIBREPRINT_ZROK }
           else { (Get-Command zrok2, zrok -ErrorAction SilentlyContinue | Select-Object -First 1).Source }
-  if (-not $zrok -and (Test-Path "C:\zrok2\zrok2.exe")) { $zrok = "C:\zrok2\zrok2.exe" }
-  $name = if ($env:LIBREPRINT_ZROK_NAME) { $env:LIBREPRINT_ZROK_NAME } else { "libreprint" }
+  foreach ($path in @((Join-Path $env:LOCALAPPDATA "libreprint\zrok\zrok2.exe"), "C:\zrok2\zrok2.exe")) {
+    if (-not $zrok -and (Test-Path $path)) { $zrok = $path }
+  }
+  if ($zrok -eq "none") { $zrok = $null }
+  $name = if ($env:LIBREPRINT_ZROK_NAME) { $env:LIBREPRINT_ZROK_NAME } elseif ($saved.zrokName) { $saved.zrokName } else { "libreprint" }
+  $logs = Join-Path $dir "logs"
+  New-Item -ItemType Directory -Force $logs | Out-Null
 
   # --- Server ----------------------------------------------------------------
   $running = Get-NetTCPConnection -LocalPort $port -State Listen -ErrorAction SilentlyContinue
   if ($running) {
+    $ours = $false
+    try { $ours = (Invoke-WebRequest "http://127.0.0.1:$port/upload" -UseBasicParsing -TimeoutSec 8).Content -match "libreprint" } catch {}
+    if (-not $ours) { return Fail "Another program is using port $port. Close it, or run: libreprint setup" }
     Say "Server already running on port $port." Green
   } else {
     # Rebuild only if code changed after the last build.
@@ -62,8 +77,9 @@
     }
 
     Say "Starting the server..."
+    $env:PORT = "$port"
     Start-Process -FilePath "cmd.exe" -WorkingDirectory $dir -WindowStyle Minimized `
-      -ArgumentList "/c", "title libreprint server && `"$bun`" run start"
+      -ArgumentList "/c", "title libreprint server :$port && echo libreprint is running. Closing this window closes the shop. && `"$bun`" run start > `"$logs\server.log`" 2>&1"
 
     $up = $false
     for ($i = 0; $i -lt 60 -and -not $up; $i++) {
@@ -71,7 +87,7 @@
       # 127.0.0.1, not localhost: Windows PowerShell tries IPv6 first and the server only listens on IPv4.
       try { $up = (Invoke-WebRequest "http://127.0.0.1:$port/upload" -UseBasicParsing -TimeoutSec 2).StatusCode -eq 200 } catch {}
     }
-    if (-not $up) { return Fail "The server didn't start. Open the 'libreprint server' window to see why." }
+    if (-not $up) { return Fail "The server didn't start. See $logs\server.log, or run: libreprint doctor" }
     Say "Server is up." Green
   }
 
@@ -86,7 +102,7 @@
       Say "Public link already running." Green
     } else {
       Start-Process -FilePath "cmd.exe" -WindowStyle Minimized `
-        -ArgumentList "/c", "title libreprint link && `"$zrok`" share public localhost:$port --name-selection public:$name --headless"
+        -ArgumentList "/c", "title libreprint link :$port && echo libreprint public link. Closing this window takes the shop offline. && `"$zrok`" share public localhost:$port --name-selection public:$name --headless > `"$logs\link.log`" 2>&1"
       Say "Public link started." Green
     }
     $publicUrl = "https://$name.shares.zrok.io"
@@ -105,5 +121,5 @@
   Say "To stop: close the 'libreprint server' and 'libreprint link' windows."
   Write-Host ""
 
-  Start-Process "http://localhost:$port/staff/dashboard"
+  if (-not $env:LIBREPRINT_NO_BROWSER) { Start-Process "http://localhost:$port/staff/dashboard" }
 }

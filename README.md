@@ -47,6 +47,32 @@ bun run build
 bun run start
 ```
 
+### New shop computer
+
+For a shop owner on a fresh Windows 10 or 11 PC. Open PowerShell, paste this line and answer the questions:
+
+```powershell
+iwr -useb https://raw.githubusercontent.com/fersonull/libreprint/main/scripts/install.ps1 | iex
+```
+
+It installs what is missing (Git, Node.js, Bun, zrok), downloads the app to `%USERPROFILE%\libreprint`, asks for the shop name, staff password, a free [zrok](https://myzrok.io) account token and a link name, adds a desktop icon, and starts the shop. Running it again is safe.
+
+The desktop icon opens a numbered menu. The same actions work as commands in any terminal:
+
+| Command | What it does |
+|---|---|
+| `libreprint start` / `stop` / `restart` | open or close the shop |
+| `libreprint status` | is it running, and can customers reach it |
+| `libreprint doctor` | check everything and say how to fix each problem |
+| `libreprint logs` | recent server and link messages |
+| `libreprint update` | download the newest version from `main` |
+| `libreprint password` / `link` | change the staff password or public link name |
+| `libreprint shop` | print the entry to add to `web/shops.ts` |
+| `libreprint autostart on` / `off` | start when signing in to Windows |
+| `libreprint uninstall` | remove the command and shortcuts, keeping documents |
+
+A new shop appears on the customer site only after its entry is added to `web/shops.ts` and pushed.
+
 ### Daily start (shop PC)
 
 One command starts the production server and the public zrok link, rebuilding first only if the code changed. Running it again is harmless: anything already running is left alone. Paste it into PowerShell:
