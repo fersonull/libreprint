@@ -54,3 +54,6 @@ next-env.d.ts
 /web/app/icon.svg
 /web/app/apple-icon.png
 /web/app/favicon.ico
+
+# Server and link output on a shop computer
+/logs/
