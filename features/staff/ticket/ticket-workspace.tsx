@@ -26,14 +26,6 @@ function openTab(url: string) {
   return win !== null;
 }
 
-function specLine(file: PrintFile) {
-  return [
-    file.paper_size || "A4",
-    plural(file.copies || 1, "copy", "copies"),
-    file.color_mode === "color" ? "Color" : "B&W",
-  ].join(" · ");
-}
-
 export function TicketWorkspace({ ticket, initialFiles }: { ticket: Ticket; initialFiles: PrintFile[] }) {
   const { t } = useI18n();
   const [files, setFiles] = useState(initialFiles);
@@ -193,9 +185,8 @@ export function TicketWorkspace({ ticket, initialFiles }: { ticket: Ticket; init
                     )}
                   >
                     <FileGlyph fileName={file.file_name} />
-                    <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                    <span className="min-w-0 flex-1">
                       <FileName name={file.file_name} className="text-sm font-medium" />
-                      <span className="truncate text-xs text-muted-foreground">{specLine(file)}</span>
                     </span>
                     {busyId === file.id ? <Spinner className="size-4" /> : <StatusDot status={file.status} />}
                   </button>

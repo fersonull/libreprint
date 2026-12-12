@@ -6,10 +6,9 @@ import { Ticket, PrintFile } from "@/shared/server/db";
 import { PaperTicket } from "./paper-ticket";
 import { useI18n } from "@/shared/lib/i18n";
 import { shopFetch, useShop } from "@/shared/lib/shop";
-import { RefreshCw, StickyNote } from "lucide-react";
+import { RefreshCw } from "lucide-react";
 import { StatusPlates, type PlateStage } from "@/shared/components/illustrations";
 import { FileGlyph, FileName } from "@/shared/components/file-glyph";
-import { formatFileSize } from "@/shared/lib/utils";
 import { progressEvents, ticketProgress, type TicketProgress } from "@/shared/lib/ticket-progress";
 import { rememberTicket } from "./recent-tickets";
 import { NotifyMe } from "./notify-me";
@@ -214,26 +213,10 @@ export function TicketTracker({ initialTicket, initialFiles, vapidPublicKey }: T
 
         <ul className="divide-y divide-border">
           {files.map((file) => (
-            <li key={file.id} className="flex items-start gap-3 px-5 py-4 sm:items-center sm:px-7">
+            <li key={file.id} className="flex items-center gap-3 px-5 py-4 sm:px-7">
               <FileGlyph fileName={file.file_name} />
               <div className="min-w-0 flex-1">
                 <FileName name={file.file_name} className="text-sm font-semibold text-foreground" />
-                <p className="mt-0.5 text-[13px] text-muted-foreground">
-                  {[
-                    file.paper_size || "A4",
-                    file.orientation === "landscape" ? t("landscape") : t("portrait"),
-                    file.copies === 1 ? t("copy_one") : t("copies_count").replace("{n}", String(file.copies)),
-                    file.color_mode === "color" ? t("color") : t("bw"),
-                    file.double_sided ? t("double_sided") : t("single_sided"),
-                  ].join(" · ")}
-                  <span className="font-mono text-xs"> · {formatFileSize(file.file_size)}</span>
-                </p>
-                {file.notes && (
-                  <p className="mt-1.5 inline-flex items-start gap-1.5 rounded-md bg-field px-2 py-1 text-xs text-paint-ink">
-                    <StickyNote className="mt-px h-3 w-3 shrink-0" aria-hidden="true" />
-                    <span>{file.notes}</span>
-                  </p>
-                )}
               </div>
               <StatusBadge status={file.status as PrintStatus} label={t(`status_${file.status as PrintStatus}`)} size="md" className="shrink-0" />
             </li>
