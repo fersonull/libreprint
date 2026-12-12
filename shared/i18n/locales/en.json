@@ -161,5 +161,8 @@
   "howto_replay": "Play again",
   "howto_picker_title": "Choose a file",
   "howto_picker_open": "Open",
-  "howto_picker_cancel": "Cancel"
+  "howto_picker_cancel": "Cancel",
+  "shop_offline_title": "Can't reach the shop",
+  "shop_offline_body": "It may be closed. Try again in a moment.",
+  "shop_reload": "Reload"
 }
