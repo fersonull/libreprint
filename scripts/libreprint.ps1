@@ -377,10 +377,11 @@ function Install-Command {
   }
   Good "The 'libreprint' command works in any new PowerShell or Command Prompt window."
 }
-function New-Shortcut($path, $target, $arguments) {
+function New-Shortcut($path, $target, $arguments, $windowStyle = 1) {
   $link = (New-Object -ComObject WScript.Shell).CreateShortcut($path)
   $link.TargetPath = $target
   $link.Arguments = $arguments
+  $link.WindowStyle = $windowStyle
   $link.Save()
 }
 function Get-ShimPath { Join-Path $LpHome "bin\libreprint.cmd" }
@@ -390,7 +391,7 @@ function Set-Autostart($on) {
   $link = Get-StartupLink
   if ($on) {
     if (-not (Test-Path (Get-ShimPath))) { Install-Command }
-    New-Shortcut $link (Get-ShimPath) "start"
+    New-Shortcut $link (Get-ShimPath) "start" 7  # 7 = minimized
     Good "libreprint will start by itself when you sign in to Windows."
   } else {
     if (Test-Path $link) { Remove-Item $link }

@@ -2,8 +2,8 @@
 #
 # Starts the production server and the public zrok link, rebuilding first only when
 # the code changed since the last build. Safe to run again: anything already running
-# is left alone. Close the two minimized windows ("libreprint server", "libreprint link")
-# to stop everything.
+# is left alone. Both run with no window; stop them with "libreprint stop" (or
+# scripts\libreprint.ps1 stop).
 #
 # Run it from anywhere in PowerShell:
 #   iwr -useb https://raw.githubusercontent.com/fersonull/libreprint/main/scripts/start.ps1 | iex
@@ -78,8 +78,8 @@
 
     Say "Starting the server..."
     $env:PORT = "$port"
-    Start-Process -FilePath "cmd.exe" -WorkingDirectory $dir -WindowStyle Minimized `
-      -ArgumentList "/c", "title libreprint server :$port && echo libreprint is running. Closing this window closes the shop. && `"$bun`" run start > `"$logs\server.log`" 2>&1"
+    Start-Process -FilePath "cmd.exe" -WorkingDirectory $dir -WindowStyle Hidden `
+      -ArgumentList "/c", "title libreprint server :$port && `"$bun`" run start > `"$logs\server.log`" 2>&1"
 
     $up = $false
     for ($i = 0; $i -lt 60 -and -not $up; $i++) {
@@ -101,8 +101,8 @@
     if ($sharing) {
       Say "Public link already running." Green
     } else {
-      Start-Process -FilePath "cmd.exe" -WindowStyle Minimized `
-        -ArgumentList "/c", "title libreprint link :$port && echo libreprint public link. Closing this window takes the shop offline. && `"$zrok`" share public localhost:$port --name-selection public:$name --headless > `"$logs\link.log`" 2>&1"
+      Start-Process -FilePath "cmd.exe" -WindowStyle Hidden `
+        -ArgumentList "/c", "title libreprint link :$port && `"$zrok`" share public localhost:$port --name-selection public:$name --headless > `"$logs\link.log`" 2>&1"
       Say "Public link started." Green
     }
     $publicUrl = "https://$name.shares.zrok.io"
@@ -118,7 +118,8 @@
   if ($lan) { Say "Shop Wi-Fi: http://${lan}:$port" White }
   if ($publicUrl) { Say "Customers:  $publicUrl" White }
   Write-Host ""
-  Say "To stop: close the 'libreprint server' and 'libreprint link' windows."
+  $stop = if (Get-Command libreprint -ErrorAction SilentlyContinue) { "libreprint stop" } else { "powershell -ExecutionPolicy Bypass -File `"$dir\scripts\libreprint.ps1`" stop" }
+  Say "The shop runs in the background. To stop it: $stop"
   Write-Host ""
 
   if (-not $env:LIBREPRINT_NO_BROWSER) { Start-Process "http://localhost:$port/staff/dashboard" }
