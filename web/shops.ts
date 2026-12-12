@@ -4,5 +4,10 @@
  */
 export const SHOPS = [
   // `id` appears in links and saved tickets: letters, digits and dashes, and don't change it later.
-  { id: "main", name: "libreprint", area: "", url: "https://libreprintv2.shares.zrok.io" },
+  {
+    id: "dev",
+    name: "libreprint",
+    area: "Pinamalayan",
+    url: "https://libreprintv2.shares.zrok.io",
+  },
 ];
