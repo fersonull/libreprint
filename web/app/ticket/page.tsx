@@ -4,18 +4,16 @@ import { useCallback, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { SubmitAnotherLink, TicketNotFound, TicketTracker } from "@/features/ticket";
 import { Navbar } from "@/shared/components/navbar";
-import { Button } from "@/shared/components/ui/button";
 import { Spinner } from "@/shared/components/ui/spinner";
-import { useI18n } from "@/shared/lib/i18n";
 import { shopFetch, type Shop } from "@/shared/lib/shop";
 import type { PrintFile, Ticket } from "@/shared/server/db";
+import { ShopOffline } from "../../offline";
 import { ForShop } from "../../shop";
 
 type Found = { ticket: Ticket; files: PrintFile[]; vapidPublicKey: string };
 type State = Found | "loading" | "missing" | "limited" | "unreachable";
 
 function Lookup({ shop, code }: { shop: Shop; code: string }) {
-  const { t } = useI18n();
   const [state, setState] = useState<State>("loading");
 
   const load = useCallback(async () => {
@@ -34,23 +32,7 @@ function Lookup({ shop, code }: { shop: Shop; code: string }) {
 
   if (state === "loading") return <Spinner className="mx-auto mt-16 size-6" />;
   if (state === "missing" || state === "limited") return <TicketNotFound code={code} limited={state === "limited"} />;
-  if (state === "unreachable") {
-    return (
-      <div className="mx-auto max-w-md py-16 text-center" role="alert">
-        <p className="text-[15px] text-muted-foreground">{t("shop_unreachable")}</p>
-        <Button
-          variant="outline"
-          className="mt-4 h-11"
-          onClick={() => {
-            setState("loading");
-            void load();
-          }}
-        >
-          {t("shop_retry")}
-        </Button>
-      </div>
-    );
-  }
+  if (state === "unreachable") return <ShopOffline />;
   return (
     <>
       <div className="mb-4">

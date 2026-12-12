@@ -161,5 +161,8 @@
   "howto_replay": "Ulitin",
   "howto_picker_title": "Pumili ng file",
   "howto_picker_open": "Buksan",
-  "howto_picker_cancel": "Kanselahin"
+  "howto_picker_cancel": "Kanselahin",
+  "shop_offline_title": "Hindi makontak ang shop",
+  "shop_offline_body": "Baka sarado ito. Subukan ulit maya-maya.",
+  "shop_reload": "I-reload"
 }

@@ -256,3 +256,26 @@ export function MissingStub({ className = "" }: IllProps) {
     </svg>
   );
 }
+
+/** A printer with its plug pulled out. The shop can't be reached. */
+export function UnpluggedPrinter({ className = "" }: IllProps) {
+  return (
+    <svg viewBox="0 0 160 110" className={className} fill="none" aria-hidden="true">
+      <ellipse cx="80" cy="102" rx="62" ry="3.5" fill={SHADE} />
+      <rect x="54" y="8" width="52" height="24" rx="2" fill={PAPER} stroke={INK} strokeWidth="2" />
+      <path d="M62 17h30M62 24h20" stroke={LINE} strokeWidth="2" strokeLinecap="round" />
+      <rect x="28" y="28" width="92" height="42" rx="9" fill={BODY} stroke={INK} strokeWidth="2" />
+      <circle cx="42" cy="43" r="3.5" fill="none" stroke={LINE} strokeWidth="2" />
+      <rect x="86" y="38" width="22" height="10" rx="3" fill={PAPER} stroke={INK} strokeWidth="2" />
+      <rect x="44" y="58" width="60" height="6" rx="3" fill={INK} />
+      {/* cord, hanging loose from the printer */}
+      <path d="M120 52C146 52 148 88 124 88" stroke={INK} strokeWidth="2" strokeLinecap="round" />
+      <rect x="108" y="81" width="16" height="14" rx="4" fill={PAPER} stroke={INK} strokeWidth="2" />
+      <path d="M108 85h-6M108 91h-6" stroke={INK} strokeWidth="2" strokeLinecap="round" />
+      {/* the socket it came out of */}
+      <rect x="66" y="79" width="18" height="18" rx="4" fill={SHADE} stroke={INK} strokeWidth="2" />
+      <path d="M73 85h4M73 91h4" stroke={INK} strokeWidth="2" strokeLinecap="round" />
+      <path d="M90 80l4 3M93 88h4M90 96l4-3" stroke={ACCENT} strokeWidth="2.5" strokeLinecap="round" />
+    </svg>
+  );
+}
