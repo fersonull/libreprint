@@ -8,7 +8,7 @@ import { Input } from "@/shared/components/ui/input";
 import { Textarea } from "@/shared/components/ui/textarea";
 import { Field, FieldGroup, FieldLabel, FieldLegend, FieldSet } from "@/shared/components/ui/field";
 import type { PaperSize, Orientation, UploadFileItem } from "./upload-form";
-import { SegmentedToggle } from "./segmented-toggle";
+import { SegmentedToggle } from "@/shared/components/segmented-toggle";
 import { PAPER_SPECS } from "./sheet-preview";
 
 const MAX_COPIES = 50;

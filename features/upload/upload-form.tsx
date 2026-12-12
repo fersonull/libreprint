@@ -406,9 +406,10 @@ export function UploadForm() {
         </CardFooter>
       </Card>
 
-      {/* Phones and tablets: keep the main action in reach */}
-      <div className="fixed inset-x-0 bottom-0 z-30 bg-background/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-md lg:hidden">
-        <div className="mx-auto max-w-2xl">{submitButton("w-full")}</div>
+      {/* Phones and tablets: keep the main action in reach, over a fade so the page shows through above it */}
+      <div className="pointer-events-none fixed inset-x-0 bottom-0 z-30 bg-linear-to-t from-background from-25% via-background/80 via-55% to-transparent px-4 pt-12 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:hidden">
+        {/* Solid behind the button: a disabled one is see-through. */}
+        <div className="pointer-events-auto mx-auto max-w-2xl rounded-full bg-background">{submitButton("w-full")}</div>
       </div>
 
       <ConfirmDialog

@@ -164,5 +164,11 @@
   "howto_picker_cancel": "Cancel",
   "shop_offline_title": "Can't reach the shop",
   "shop_offline_body": "It may be closed. Try again in a moment.",
-  "shop_reload": "Reload"
+  "shop_reload": "Reload",
+  "settings_title": "Settings",
+  "settings_language": "Language",
+  "settings_theme": "Appearance",
+  "theme_light": "Light",
+  "theme_dark": "Dark",
+  "theme_system": "Auto"
 }

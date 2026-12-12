@@ -67,7 +67,7 @@ function DemoScreen({ step }: { step: number }) {
   }, [frame, moments]);
 
   return (
-    <div className="relative h-80 overflow-hidden rounded-xl bg-background text-left">
+    <div className="relative h-88 overflow-hidden text-left [mask-image:linear-gradient(to_bottom,transparent,black_10%,black_88%,transparent)] lg:h-[26rem]">
       <div ref={box} className="h-full">
         <div ref={content} className="howto-content">
           <div inert className="p-3 [zoom:0.85]">
@@ -95,40 +95,50 @@ export function HowToGuide() {
   return (
     <div className="flex min-h-screen flex-col text-foreground">
       <Navbar currentPath="/how-to" />
-      <main className="mx-auto w-full max-w-md flex-1 px-4 pt-8 pb-12 sm:pt-12">
-        <h1 className="mb-6 text-center text-[22px] font-[650] tracking-[-0.02em]">{t("howto_title")}</h1>
+      <main className="mx-auto w-full max-w-md flex-1 px-4 pt-6 pb-10 sm:pt-10 lg:grid lg:max-w-5xl lg:grid-cols-2 lg:grid-rows-[auto_auto] lg:content-center lg:gap-x-16">
+        <div className="lg:col-start-1 lg:row-start-1">
+          <div className="flex items-center gap-3">
+            <h1 className="text-[13px] font-semibold text-muted-foreground">{t("howto_title")}</h1>
+            <Button variant="ghost" size="icon" className="ml-auto size-9" onClick={() => setReplay(replay + 1)} aria-label={t("howto_replay")} title={t("howto_replay")}>
+              <RotateCcw aria-hidden="true" />
+            </Button>
+          </div>
 
-        <div className="overflow-hidden rounded-xl bg-card p-3 pb-5 text-center" aria-live="polite">
-          {/* Keyed so the screen plays again each time the step is shown or replayed. */}
-          <div key={`${step}-${replay}`} className="howto-in">
-            <DemoScreen step={step} />
-            <p className="mt-4 text-xs font-medium text-muted-foreground">{label(step)}</p>
-            <h2 className="mt-1 text-lg font-semibold text-balance">{t(`howto_${step + 1}_title`)}</h2>
-            <p className="mx-auto mt-2 min-h-12 max-w-xs text-sm leading-relaxed text-pretty text-muted-foreground">
-              {t(`howto_${step + 1}_body`)}
-            </p>
+          {/* One bar per step, filled up to the current one; each is also the way to jump there. */}
+          <div className="flex gap-1.5">
+            {STEPS.map((_, i) => (
+              <button
+                key={i}
+                type="button"
+                onClick={() => setStep(i)}
+                aria-label={label(i)}
+                aria-current={i === step ? "step" : undefined}
+                className="group h-8 flex-1 cursor-pointer outline-none"
+              >
+                <span className={`block h-1 rounded-full transition-colors group-focus-visible:ring-3 group-focus-visible:ring-ring/50 ${i <= step ? "bg-paint" : "bg-muted-foreground/25"}`} />
+              </button>
+            ))}
+          </div>
+
+          <div className="mt-3" aria-live="polite">
+            <div key={step} className="howto-in">
+              <p className="text-xs font-medium text-muted-foreground">{label(step)}</p>
+              <h2 className="mt-1 text-[26px] leading-tight font-[650] tracking-[-0.02em] text-balance lg:text-4xl">
+                {t(`howto_${step + 1}_title`)}
+              </h2>
+              <p className="mt-2 min-h-12 max-w-sm text-[15px] leading-relaxed text-pretty text-muted-foreground">
+                {t(`howto_${step + 1}_body`)}
+              </p>
+            </div>
           </div>
         </div>
 
-        <div className="mt-3 flex items-center justify-center">
-          {STEPS.map((_, i) => (
-            <button
-              key={i}
-              type="button"
-              onClick={() => setStep(i)}
-              aria-label={label(i)}
-              aria-current={i === step ? "step" : undefined}
-              className="flex size-9 items-center justify-center rounded-full outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
-            >
-              <span className={`size-2.5 rounded-full ${i === step ? "bg-paint" : "bg-muted-foreground/40"}`} />
-            </button>
-          ))}
-          <Button variant="ghost" size="icon" className="ml-2 size-9" onClick={() => setReplay(replay + 1)} aria-label={t("howto_replay")} title={t("howto_replay")}>
-            <RotateCcw aria-hidden="true" />
-          </Button>
+        {/* Keyed so the screen plays again each time the step is shown or replayed. */}
+        <div key={`${step}-${replay}`} className="howto-in mt-3 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mt-0 lg:self-center">
+          <DemoScreen step={step} />
         </div>
 
-        <div className="mt-3 flex gap-3">
+        <div className="mt-4 flex gap-3 lg:col-start-1 lg:row-start-2 lg:mt-8 lg:self-start">
           <Button variant="outline" className="h-11 flex-1" onClick={() => setStep(step - 1)} disabled={step === 0}>
             <ArrowLeft data-icon="inline-start" aria-hidden="true" />
             {t("howto_back")}

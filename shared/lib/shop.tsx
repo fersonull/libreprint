@@ -15,6 +15,7 @@ export type Shop = {
   uploadHref: string;
   queueHref: string;
   howToHref: string;
+  settingsHref: string;
   /** Notification worker: the site needs one registration per shop, each with that shop's push key. */
   worker: { url: string; scope: string };
 };
@@ -26,6 +27,7 @@ export const OWN_SHOP: Shop = {
   uploadHref: "/upload",
   queueHref: "/queue",
   howToHref: "/how-to",
+  settingsHref: "/settings",
   worker: { url: "/sw.js", scope: "/" },
 };
 

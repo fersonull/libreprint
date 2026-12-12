@@ -12,6 +12,7 @@ const toShop = ({ id, url }: (typeof SHOPS)[number]): Shop => ({
   uploadHref: `/upload?shop=${id}`,
   queueHref: `/queue?shop=${id}`,
   howToHref: `/how-to?shop=${id}`,
+  settingsHref: `/settings?shop=${id}`,
   worker: { url: `/sw.js?shop=${id}`, scope: `/n/${id}/` },
 });
 
@@ -35,6 +36,21 @@ export function ForShop({ children }: { children: (shop: Shop) => ReactNode }) {
   return (
     <Suspense>
       <Gate>{children}</Gate>
+    </Suspense>
+  );
+}
+
+function KeepShop({ children }: { children: ReactNode }) {
+  const id = useSearchParams().get("shop");
+  const found = ALL_SHOPS.find((s) => s.id === id);
+  return found ? <ShopProvider value={found.shop}>{children}</ShopProvider> : children;
+}
+
+/** For pages that need no shop: links stay on the shop named in ?shop=, and nobody is sent away without one. */
+export function ForAnyShop({ children }: { children: ReactNode }) {
+  return (
+    <Suspense>
+      <KeepShop>{children}</KeepShop>
     </Suspense>
   );
 }

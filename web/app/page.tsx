@@ -3,8 +3,7 @@
 import Link from "next/link";
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowRight } from "lucide-react";
-import { LanguageToggle, ThemeToggle } from "@/shared/components/controls";
+import { ArrowRight, Settings } from "lucide-react";
 import { LibrePrintLogo } from "@/shared/components/logo";
 import { Button } from "@/shared/components/ui/button";
 import { useI18n } from "@/shared/lib/i18n";
@@ -54,10 +53,11 @@ export default function Page() {
     <div className="mx-auto min-h-screen w-full max-w-2xl px-4 pb-12 text-foreground sm:px-6">
       <header className="flex h-16 items-center justify-between">
         <LibrePrintLogo size={26} />
-        <div className="flex items-center gap-1.5">
-          <LanguageToggle />
-          <ThemeToggle />
-        </div>
+        <Button asChild variant="ghost" size="icon" className="size-10">
+          <Link href="/settings" aria-label={t("settings_title")} title={t("settings_title")}>
+            <Settings aria-hidden="true" />
+          </Link>
+        </Button>
       </header>
       <main className="pt-8">
         <h1 className="mb-6 text-[22px] font-[650] tracking-[-0.02em]">{t("shop_choose")}</h1>
