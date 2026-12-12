@@ -7,19 +7,22 @@ const KEY = "libreprint_recent_tickets";
 const MAX = 3;
 const listeners = new Set<() => void>();
 
-function read(): string | null {
+// One list per shop: a code only means something at the shop that issued it.
+const keyFor = (shopId: string) => (shopId ? `${KEY}:${shopId}` : KEY);
+
+function read(shopId: string): string | null {
   try {
-    return localStorage.getItem(KEY);
+    return localStorage.getItem(keyFor(shopId));
   } catch {
     return null;
   }
 }
 
 /** Remembers a ticket this device opened, newest first. */
-export function rememberTicket(code: string) {
+export function rememberTicket(code: string, shopId = "") {
   try {
-    const codes: string[] = JSON.parse(read() ?? "[]");
-    localStorage.setItem(KEY, JSON.stringify([code, ...codes.filter((c) => c !== code)].slice(0, MAX)));
+    const codes: string[] = JSON.parse(read(shopId) ?? "[]");
+    localStorage.setItem(keyFor(shopId), JSON.stringify([code, ...codes.filter((c) => c !== code)].slice(0, MAX)));
     listeners.forEach((l) => l());
   } catch {
     // Storage unavailable: nothing to remember.
@@ -32,8 +35,8 @@ function subscribe(listener: () => void) {
 }
 
 /** Codes this device opened recently; empty on the server and when storage is blocked. */
-export function useRecentTickets(): string[] {
-  const raw = useSyncExternalStore(subscribe, read, () => null);
+export function useRecentTickets(shopId = ""): string[] {
+  const raw = useSyncExternalStore(subscribe, () => read(shopId), () => null);
   return useMemo(() => {
     try {
       const parsed: unknown = JSON.parse(raw ?? "[]");

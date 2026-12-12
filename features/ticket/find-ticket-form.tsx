@@ -8,13 +8,15 @@ import { Button } from "@/shared/components/ui/button";
 import { Spinner } from "@/shared/components/ui/spinner";
 import { FoundStub } from "@/shared/components/illustrations";
 import { useI18n } from "@/shared/lib/i18n";
+import { useShop } from "@/shared/lib/shop";
 import { codeDigits, useRecentTickets } from "./recent-tickets";
 
 /** "Already submitted a document?": jumps to a ticket by its claim code. */
 export function FindTicketForm() {
   const { t } = useI18n();
   const router = useRouter();
-  const recent = useRecentTickets();
+  const shop = useShop();
+  const recent = useRecentTickets(shop.id);
   const [digits, setDigits] = useState("");
   const [showError, setShowError] = useState(false);
   const [isPending, startTransition] = useTransition();
@@ -38,7 +40,7 @@ export function FindTicketForm() {
           onSubmit={(event) => {
             event.preventDefault();
             if (!isValid) return setShowError(true);
-            startTransition(() => router.push(`/ticket/PQ-${digits}`));
+            startTransition(() => router.push(shop.ticketHref(`PQ-${digits}`)));
           }}
         >
           <div className="flex flex-col gap-1.5 sm:flex-1 lg:flex-none">
@@ -85,7 +87,7 @@ export function FindTicketForm() {
           {recent.map((code) => (
             <Link
               key={code}
-              href={`/ticket/${code}`}
+              href={shop.ticketHref(code)}
               className="inline-flex h-11 items-center rounded-full bg-field px-3.5 text-sm font-semibold tracking-wide text-foreground transition-opacity hover:opacity-85 sm:h-8"
             >
               {code}

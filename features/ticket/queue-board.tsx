@@ -10,7 +10,7 @@ export type PublicQueueEntry = { code: string; status: PrintStatus };
 
 type Paging = { total: number; page: number; pageCount: number; pageSize: number };
 
-export function QueueBoard({ waiting, ready, paging }: { waiting: PublicQueueEntry[]; ready: PublicQueueEntry[]; paging: Paging }) {
+export function QueueBoard({ waiting, ready, paging, onRefresh }: { waiting: PublicQueueEntry[]; ready: PublicQueueEntry[]; paging: Paging; onRefresh?: () => void }) {
   const offset = (paging.page - 1) * paging.pageSize;
   const { t } = useI18n();
 
@@ -18,7 +18,7 @@ export function QueueBoard({ waiting, ready, paging }: { waiting: PublicQueueEnt
     <div className="flex flex-col gap-8">
       <header className="flex items-center justify-between gap-3">
           <h1 className="text-[22px] font-[650] tracking-[-0.02em] text-foreground">{t("queue_title")}</h1>
-          <LiveRefresh />
+          <LiveRefresh onTick={onRefresh} />
       </header>
 
       <section aria-labelledby="ready-heading">

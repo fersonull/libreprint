@@ -5,6 +5,7 @@ import { StatusBadge, PrintStatus } from "@/shared/components/status-badge";
 import { Ticket, PrintFile } from "@/shared/server/db";
 import { PaperTicket } from "./paper-ticket";
 import { useI18n } from "@/shared/lib/i18n";
+import { shopFetch, useShop } from "@/shared/lib/shop";
 import { RefreshCw, StickyNote } from "lucide-react";
 import { StatusPlates, type PlateStage } from "@/shared/components/illustrations";
 import { FileGlyph, FileName } from "@/shared/components/file-glyph";
@@ -22,17 +23,18 @@ interface TicketTrackerProps {
 
 export function TicketTracker({ initialTicket, initialFiles, vapidPublicKey }: TicketTrackerProps) {
   const { t } = useI18n();
+  const shop = useShop();
   const [ticket] = useState<Ticket>(initialTicket);
   const [files, setFiles] = useState<PrintFile[]>(initialFiles);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const eventSourceRef = useRef<EventSource | null>(null);
 
-  useEffect(() => rememberTicket(ticket.ticket_code), [ticket.ticket_code]);
+  useEffect(() => rememberTicket(ticket.ticket_code, shop.id), [ticket.ticket_code, shop.id]);
 
   const refreshData = useCallback(async () => {
     try {
       setIsRefreshing(true);
-      const res = await fetch(`/api/tickets/${ticket.id}`);
+      const res = await shopFetch(shop, `/api/tickets/${ticket.id}`);
       if (res.ok) {
         const data = await res.json();
         if (data.files) {
@@ -44,7 +46,7 @@ export function TicketTracker({ initialTicket, initialFiles, vapidPublicKey }: T
     } finally {
       setIsRefreshing(false);
     }
-  }, [ticket.id]);
+  }, [ticket.id, shop]);
 
   useEffect(() => {
     let reconnectTimeout: NodeJS.Timeout;
@@ -87,7 +89,8 @@ export function TicketTracker({ initialTicket, initialFiles, vapidPublicKey }: T
       };
     };
 
-    connectSSE();
+    // EventSource cannot skip zrok's warning page, so a remote shop is polled instead.
+    if (!shop.base) connectSSE();
 
     // Live updates carry changes while connected; poll only as a fallback, and never in a hidden tab.
     const pollInterval = setInterval(() => {
@@ -106,7 +109,7 @@ export function TicketTracker({ initialTicket, initialFiles, vapidPublicKey }: T
       clearInterval(pollInterval);
       document.removeEventListener("visibilitychange", onVisible);
     };
-  }, [ticket.id, refreshData]);
+  }, [ticket.id, refreshData, shop.base]);
 
   const progress = ticketProgress(files);
   const { total: totalFiles, done: doneFiles, printing: printingFiles, allDone, allCancelled } = progress;

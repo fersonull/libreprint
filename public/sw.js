@@ -1,4 +1,11 @@
 // Service worker: shows "printing" / "ready" notifications for tickets this browser subscribed to.
+// On the customer site the worker is registered as sw.js?shop=<id>, and tickets live at /ticket?shop=<id>&code=<ticket>.
+function onThisSite(url) {
+  const shop = new URLSearchParams(self.location.search).get("shop");
+  if (!shop || !url.startsWith("/ticket/")) return url;
+  return "/ticket?" + new URLSearchParams({ shop, code: url.slice("/ticket/".length) });
+}
+
 self.addEventListener("push", (event) => {
   let data = {};
   try {
@@ -13,7 +20,7 @@ self.addEventListener("push", (event) => {
       badge: "/apple-icon.png",
       tag: data.tag,
       renotify: true,
-      data: { url: data.url || "/" },
+      data: { url: onThisSite(data.url || "/") },
     })
   );
 });

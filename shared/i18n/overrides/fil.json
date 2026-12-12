@@ -134,5 +134,12 @@
   "notify_printing_title": "Sinimulan na ang iyong mga print",
   "notify_printing_body": "Ini-imprenta na ang tiket {code}.",
   "notify_ready_title": "Handa nang kunin",
-  "notify_ready_body": "Handa na ang tiket {code}. Ipakita ang iyong code sa counter."
+  "notify_ready_body": "Handa na ang tiket {code}. Ipakita ang iyong code sa counter.",
+  "shop_choose": "Pumili ng print shop",
+  "shop_online": "Online",
+  "shop_offline": "Offline",
+  "shop_checking": "Tinitingnan…",
+  "shop_send": "Magpadala ng file",
+  "shop_retry": "Tingnan ulit",
+  "shop_unreachable": "Hindi makontak ang shop. Baka sarado ito; subukan ulit maya-maya."
 }

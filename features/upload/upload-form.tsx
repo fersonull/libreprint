@@ -4,6 +4,7 @@ import React, { useState, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { X, Plus, AlertCircle, Ticket as TicketIcon } from "lucide-react";
 import { useI18n } from "@/shared/lib/i18n";
+import { shopFetch, useShop } from "@/shared/lib/shop";
 import { ConfirmDialog } from "@/shared/components/confirm-dialog";
 import { PrinterScene } from "@/shared/components/illustrations";
 import { cn } from "@/shared/lib/utils";
@@ -38,6 +39,7 @@ export interface UploadFileItem {
 
 export function UploadForm() {
   const router = useRouter();
+  const shop = useShop();
   const { t } = useI18n();
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -174,7 +176,7 @@ export function UploadForm() {
 
       formData.append("fileOptions", JSON.stringify(fileOptions));
 
-      const res = await fetch("/api/upload", {
+      const res = await shopFetch(shop, "/api/upload", {
         method: "POST",
         body: formData,
       });
@@ -185,9 +187,10 @@ export function UploadForm() {
         throw new Error(data.error || t("upload_failed"));
       }
 
-      router.push(`/ticket/${data.ticketCode || data.ticketId}`);
+      router.push(shop.ticketHref(data.ticketCode || data.ticketId));
     } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : t("unexpected_error");
+      // fetch throws a TypeError when the shop cannot be reached at all.
+      const message = err instanceof TypeError ? t("shop_unreachable") : err instanceof Error ? err.message : t("unexpected_error");
       setErrorMessage(message);
       setIsSubmitting(false);
     }

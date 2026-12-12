@@ -4,11 +4,12 @@ import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { MissingStub } from "@/shared/components/illustrations";
 import { useI18n } from "@/shared/lib/i18n";
+import { useShop } from "@/shared/lib/shop";
 
 export function TicketNotFound({
   code,
   limited = false,
-  backHref = "/upload",
+  backHref,
   backLabel,
 }: {
   code: string;
@@ -18,6 +19,7 @@ export function TicketNotFound({
   backLabel?: string;
 }) {
   const { t } = useI18n();
+  const shop = useShop();
   return (
     <div className="mx-auto max-w-md py-10 text-center sm:py-16">
       <MissingStub className="mx-auto h-28 w-auto" />
@@ -26,7 +28,7 @@ export function TicketNotFound({
         {limited ? t("ticket_limited_body") : t("ticket_not_found_body").replace("{code}", code)}
       </p>
       <Link
-        href={backHref}
+        href={backHref ?? shop.uploadHref}
         className="mt-6 inline-flex h-11 items-center gap-2 rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-85"
       >
         <ArrowLeft className="h-4 w-4" aria-hidden="true" />
@@ -50,5 +52,6 @@ export function BackLink({ href, children }: { href: string; children: React.Rea
 
 export function SubmitAnotherLink() {
   const { t } = useI18n();
-  return <BackLink href="/upload">{t("submit_another")}</BackLink>;
+  const shop = useShop();
+  return <BackLink href={shop.uploadHref}>{t("submit_another")}</BackLink>;
 }

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { LibrePrintLogo } from "./logo";
 import { ThemeToggle, LanguageToggle } from "./controls";
 import { useI18n } from "@/shared/lib/i18n";
+import { useShop } from "@/shared/lib/shop";
 import { ListOrdered, Shield, UploadCloud } from "lucide-react";
 
 interface NavbarProps {
@@ -28,23 +29,24 @@ function NavLink({ href, active, children }: { href: string; active: boolean; ch
 
 export function Navbar({ currentPath = "/upload", isStaff = false }: NavbarProps) {
   const { t } = useI18n();
+  const shop = useShop();
 
   return (
     <header className="sticky top-0 z-40 w-full bg-background/90 backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
-        <Link href="/upload" className="flex items-center gap-2 rounded-full">
+        <Link href={shop.uploadHref} className="flex items-center gap-2 rounded-full">
           <LibrePrintLogo size={26} />
         </Link>
 
         <nav className="flex items-center gap-1.5" aria-label="Main">
           <div className="flex items-center gap-0.5 rounded-full bg-field p-1">
-          <NavLink href="/upload" active={currentPath === "/upload"}>
+          <NavLink href={shop.uploadHref} active={currentPath === "/upload"}>
             <UploadCloud className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span className="hidden sm:inline">{t("upload_nav")}</span>
             <span className="sr-only sm:hidden">{t("upload_nav")}</span>
           </NavLink>
 
-          <NavLink href="/queue" active={currentPath === "/queue"}>
+          <NavLink href={shop.queueHref} active={currentPath === "/queue"}>
             <ListOrdered className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span className="hidden sm:inline">{t("queue_nav")}</span>
             <span className="sr-only sm:hidden">{t("queue_nav")}</span>

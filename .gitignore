@@ -46,3 +46,11 @@ next-env.d.ts
 
 # Offline translation model (bun run translate)
 /.cache/
+
+# Customer site build (web/public and the icons are copied in by scripts/build-site.ts)
+/web/.next/
+/web/out/
+/web/public/
+/web/app/icon.svg
+/web/app/apple-icon.png
+/web/app/favicon.ico
