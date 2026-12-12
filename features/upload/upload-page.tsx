@@ -16,7 +16,7 @@ export function UploadPage({ after }: { after?: ReactNode }) {
 
       <main className="mx-auto w-full max-w-2xl flex-1 px-4 pt-8 pb-12 sm:px-6 sm:pt-12 lg:max-w-6xl">
         <header className="mb-6 flex flex-col gap-2 sm:mb-8">
-          <h1 className="text-3xl font-semibold tracking-tight text-balance text-foreground sm:text-4xl">
+          <h1 className="text-[22px] font-[650] tracking-[-0.02em] text-balance text-foreground">
             {t("upload_title")}
           </h1>
           <p className="max-w-[60ch] text-pretty text-muted-foreground">{t("upload_subtitle")}</p>

@@ -17,10 +17,8 @@ function NavLink({ href, active, children }: { href: string; active: boolean; ch
     <Link
       href={href}
       aria-current={active ? "page" : undefined}
-      className={`relative inline-flex h-9 items-center gap-1.5 rounded-lg px-3 text-[13px] font-medium transition-colors ${
-        active
-          ? "text-foreground bg-accent"
-          : "text-muted-foreground hover:text-foreground dark:hover:text-zinc-100 hover:bg-accent"
+      className={`inline-flex h-8 items-center gap-1.5 rounded-full px-2.5 text-[13px] font-semibold transition-colors sm:px-3 ${
+        active ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"
       }`}
     >
       {children}
@@ -32,13 +30,14 @@ export function Navbar({ currentPath = "/upload", isStaff = false }: NavbarProps
   const { t } = useI18n();
 
   return (
-    <header className="sticky top-0 z-40 w-full border-b border-zinc-200/80 bg-card/90 backdrop-blur-md dark:border-zinc-800">
-      <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4 sm:px-6">
-        <Link href="/upload" className="flex items-center gap-2 rounded-md">
+    <header className="sticky top-0 z-40 w-full bg-background/90 backdrop-blur-md">
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
+        <Link href="/upload" className="flex items-center gap-2 rounded-full">
           <LibrePrintLogo size={26} />
         </Link>
 
-        <nav className="flex items-center gap-1 sm:gap-1.5" aria-label="Main">
+        <nav className="flex items-center gap-1.5" aria-label="Main">
+          <div className="flex items-center gap-0.5 rounded-full bg-field p-1">
           <NavLink href="/upload" active={currentPath === "/upload"}>
             <UploadCloud className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span className="hidden sm:inline">{t("upload_nav")}</span>
@@ -57,8 +56,8 @@ export function Navbar({ currentPath = "/upload", isStaff = false }: NavbarProps
               <span>{t("staff_nav")}</span>
             </NavLink>
           )}
+          </div>
 
-          <span className="mx-1.5 h-5 w-px bg-zinc-200 dark:bg-zinc-800" aria-hidden="true" />
 
           <LanguageToggle />
           <ThemeToggle />

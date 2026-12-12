@@ -9,10 +9,10 @@ interface LogoProps {
 }
 
 const FILLS = {
-  theme: ["fill-zinc-900 dark:fill-zinc-100", "fill-zinc-800/85 dark:fill-zinc-200/90", "fill-zinc-700/60 dark:fill-zinc-400/60", "fill-white dark:fill-zinc-950", "text-zinc-900 dark:text-zinc-50"],
+  theme: ["fill-foreground", "fill-foreground/85", "fill-foreground/60", "fill-background", "text-foreground"],
 };
 // Literal fill attributes: image exporters skip SVG fills that come from CSS classes.
-const INK = ["#18181b", "rgb(39 39 42 / 0.85)", "rgb(63 63 70 / 0.6)", "#ffffff"];
+const INK = ["#101012", "rgb(16 16 18 / 0.85)", "rgb(16 16 18 / 0.6)", "#ffffff"];
 
 /**
  * Bespoke geometric SVG mark for libreprint.
@@ -24,7 +24,7 @@ const INK = ["#18181b", "rgb(39 39 42 / 0.85)", "rgb(63 63 70 / 0.6)", "#ffffff"
 export function LibrePrintLogo({ className = "", size = 28, showText = true, variant = "theme" }: LogoProps) {
   const ink = variant === "ink";
   const paint = (i: number) => (ink ? { fill: INK[i] } : { className: FILLS.theme[i] });
-  const text = ink ? "text-zinc-900" : FILLS.theme[4];
+  const text = ink ? "text-[#101012]" : FILLS.theme[4];
   return (
     <div className={`inline-flex items-center gap-2.5 select-none ${className}`}>
       <svg

@@ -14,34 +14,15 @@ export function StatusBadge({ status, size = "md", className = "", label }: Stat
   const normStatus = (status || "queued").toLowerCase() as PrintStatus;
 
   const config = {
-    queued: {
-      label: "Queued",
-      dot: "bg-amber-500 dark:bg-amber-400",
-      tone: "bg-amber-50 text-amber-900 dark:bg-amber-950/50 dark:text-amber-200",
-      isPulse: false,
-    },
-    printing: {
-      label: "Printing",
-      dot: "bg-primary",
-      tone: "bg-accent text-foreground",
-      isPulse: true,
-    },
-    done: {
-      label: "Done",
-      dot: "bg-emerald-600 dark:bg-emerald-400",
-      tone: "bg-emerald-50 text-emerald-900 dark:bg-emerald-950/50 dark:text-emerald-200",
-      isPulse: false,
-    },
-    cancelled: {
-      label: "Cancelled",
-      dot: "bg-rose-500 dark:bg-rose-400",
-      tone: "bg-rose-50 text-rose-900 dark:bg-rose-950/50 dark:text-rose-200",
-      isPulse: false,
-    },
+    queued: { label: "Queued", dot: "bg-muted-foreground", tone: "bg-field text-foreground", isPulse: false },
+    printing: { label: "Printing", dot: "bg-paint", tone: "bg-field text-foreground", isPulse: true },
+    // ready for pickup is the one thing worth painting
+    done: { label: "Done", dot: "bg-black", tone: "bg-paint text-black", isPulse: false },
+    cancelled: { label: "Cancelled", dot: "bg-destructive", tone: "bg-field text-destructive", isPulse: false },
   }[normStatus] || {
     label: normStatus,
-    dot: "bg-zinc-400",
-    tone: "bg-zinc-100 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300",
+    dot: "bg-muted-foreground",
+    tone: "bg-field text-muted-foreground",
     isPulse: false,
   };
 

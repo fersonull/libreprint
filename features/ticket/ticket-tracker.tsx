@@ -157,14 +157,14 @@ export function TicketTracker({ initialTicket, initialFiles, vapidPublicKey }: T
       {/* Live status */}
       <section
         aria-labelledby="live-status"
-        className="rounded-2xl bg-card px-5 pt-5 pb-6 shadow-card sm:px-7"
+        className="rounded-xl bg-card px-5 pt-5 pb-6 sm:px-7"
       >
         <div className="mb-5 flex items-start justify-between gap-3">
           <div>
             <h2
               id="live-status"
               aria-live="polite"
-              className={`text-[15px] font-semibold ${allDone ? "text-emerald-700 dark:text-emerald-400" : "text-foreground"}`}
+              className={`text-[15px] font-semibold ${allDone ? "text-paint-ink" : "text-foreground"}`}
             >
               {headline}
             </h2>
@@ -180,7 +180,7 @@ export function TicketTracker({ initialTicket, initialFiles, vapidPublicKey }: T
             disabled={isRefreshing}
             aria-label={t("refresh")}
             title={t("refresh")}
-            className="-mr-2.5 -mt-2 inline-flex size-11 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+            className="-mr-2.5 -mt-2 inline-flex size-11 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
           >
             <RefreshCw className={`h-4 w-4 ${isRefreshing ? "animate-spin" : ""}`} aria-hidden="true" />
           </button>
@@ -203,7 +203,7 @@ export function TicketTracker({ initialTicket, initialFiles, vapidPublicKey }: T
       {/* Documents */}
       <section
         aria-labelledby="docs-heading"
-        className="rounded-2xl bg-card shadow-card"
+        className="rounded-xl bg-card"
       >
         <h2 id="docs-heading" className="px-5 pt-5 pb-2 text-[15px] font-semibold text-foreground sm:px-7">
           {t("documents_heading")} <span className="font-mono text-xs font-normal text-muted-foreground">({files.length})</span>
@@ -226,7 +226,7 @@ export function TicketTracker({ initialTicket, initialFiles, vapidPublicKey }: T
                   <span className="font-mono text-xs"> · {formatFileSize(file.file_size)}</span>
                 </p>
                 {file.notes && (
-                  <p className="mt-1.5 inline-flex items-start gap-1.5 rounded-md bg-amber-50 px-2 py-1 text-xs text-amber-900 dark:bg-amber-950/40 dark:text-amber-200">
+                  <p className="mt-1.5 inline-flex items-start gap-1.5 rounded-md bg-field px-2 py-1 text-xs text-paint-ink">
                     <StickyNote className="mt-px h-3 w-3 shrink-0" aria-hidden="true" />
                     <span>{file.notes}</span>
                   </p>

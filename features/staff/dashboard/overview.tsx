@@ -38,7 +38,7 @@ function Stat({
   dot: string;
 }) {
   return (
-    <div className="flex flex-col gap-1 bg-card px-5 py-4">
+    <div className="flex flex-col gap-1 rounded-lg bg-card px-5 py-4">
       <dt className="flex items-center gap-1.5 text-sm text-muted-foreground">
         <span className={`size-1.5 rounded-full ${dot}`} aria-hidden="true" />
         {label}
@@ -93,30 +93,30 @@ export function Overview({ data }: { data: OverviewData }) {
     <div className="flex flex-col gap-6">
       <header className="flex items-start justify-between gap-4">
         <div className="flex flex-col gap-1">
-          <h1 className="text-2xl font-semibold tracking-tight">Overview</h1>
+          <h1 className="text-[22px] font-[650] tracking-[-0.02em]">Overview</h1>
           <p className="text-sm text-muted-foreground">{today}</p>
         </div>
         <LiveRefresh />
       </header>
 
-      <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-xl bg-border ring-1 ring-foreground/10 lg:grid-cols-4">
+      <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Stat
           label="Waiting"
           value={data.queued}
           hint={`documents across ${plural(data.active_tickets, "ticket")}`}
-          dot="bg-amber-500"
+          dot="bg-muted-foreground"
         />
         <Stat
           label="Printing now"
           value={data.printing}
           hint="documents on the printer"
-          dot="bg-primary"
+          dot="bg-paint"
         />
         <Stat
           label="Finished today"
           value={data.done_today}
           hint={`documents · ${plural(data.copies_today, "copy", "copies")}`}
-          dot="bg-emerald-500"
+          dot="bg-paint"
         />
         <Stat
           label="Tickets today"
@@ -208,7 +208,7 @@ export function Overview({ data }: { data: OverviewData }) {
                   meta={
                     <span className="flex shrink-0 items-center gap-1.5 text-xs text-muted-foreground tabular-nums">
                       <CheckCircle2
-                        className="size-3.5 text-emerald-600 dark:text-emerald-400"
+                        className="size-3.5 text-paint-ink"
                         aria-hidden="true"
                       />
                       {ticket.finished_at ? when(ticket.finished_at) : "—"}

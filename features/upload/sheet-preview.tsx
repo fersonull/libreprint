@@ -17,7 +17,7 @@ const BOX_H = 196;
 const PX_PER_IN = 10.2;
 
 const INK = "var(--ill-ink)";
-const PAPER = "var(--ill-paper)";
+const PAPER = "var(--ill-fill)";
 const LINE = "var(--ill-line)";
 const SHADE = "var(--ill-shade)";
 

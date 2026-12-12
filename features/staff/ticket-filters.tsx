@@ -62,14 +62,14 @@ export function TicketFilters({
   }, [query]);
 
   return (
-    <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
+    <div className="flex flex-col gap-3 xl:flex-row xl:flex-wrap xl:items-center xl:justify-between">
       <Tabs value={filter} onValueChange={(v) => update("filter", v, defaultFilter)}>
-        <TabsList aria-label="Filter by status" className="w-full justify-start overflow-x-auto sm:w-fit">
+        <TabsList aria-label="Filter by status" className="w-full justify-start overflow-x-auto [scrollbar-width:none] sm:w-fit">
           {tabs.map((tab) => (
             <TabsTrigger key={tab.value} value={tab.value} className="gap-1.5">
               {tab.label}
               {tab.count !== undefined && (
-                <span className="font-mono text-xs text-muted-foreground tabular-nums">{tab.count}</span>
+                <span className="text-xs tabular-nums opacity-65">{tab.count}</span>
               )}
             </TabsTrigger>
           ))}
@@ -80,21 +80,21 @@ export function TicketFilters({
         <label className="relative block sm:w-72">
           <span className="sr-only">{searchPlaceholder}</span>
           {isPending ? (
-            <Spinner className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+            <Spinner className="absolute top-1/2 left-4 size-4 -translate-y-1/2 text-muted-foreground" />
           ) : (
-            <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+            <Search className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
           )}
           <Input
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={searchPlaceholder}
-            className="h-10 pl-9 sm:h-9"
+            className="h-11 rounded-full pl-10"
           />
         </label>
         {sorts && sort && (
           <Select value={sort} onValueChange={(v) => update("sort", v, defaultSort)}>
-            <SelectTrigger aria-label="Sort" className={cn("h-10 sm:h-9 sm:w-40")}>
+            <SelectTrigger aria-label="Sort" className={cn("data-[size=default]:h-11 sm:w-40")}>
               <SelectValue />
             </SelectTrigger>
             <SelectContent>

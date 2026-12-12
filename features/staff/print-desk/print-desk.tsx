@@ -37,7 +37,7 @@ export function PrintDesk({ list, counts, filter, sort }: DeskProps) {
     <div className="flex flex-col gap-6">
       <header className="flex items-start justify-between gap-4">
         <div className="flex flex-col gap-1">
-          <h1 className="text-2xl font-semibold tracking-tight">Print desk</h1>
+          <h1 className="text-[22px] font-[650] tracking-[-0.02em]">Print desk</h1>
           <p className="text-sm text-muted-foreground">Tickets waiting at the counter. Open one to preview and print it.</p>
         </div>
         <LiveRefresh />
@@ -84,7 +84,7 @@ export function PrintDesk({ list, counts, filter, sort }: DeskProps) {
                 return (
                   <TableRow key={row.id} className="group">
                     <TableCell className="pl-4 sm:pl-6">
-                      <Link href={href} className="font-mono text-[15px] font-semibold tracking-tight hover:underline underline-offset-4">
+                      <Link href={href} className="text-[15px] font-semibold tracking-tight hover:underline underline-offset-4">
                         {row.ticket_code}
                       </Link>
                       <div className="mt-1 lg:hidden">
@@ -109,7 +109,7 @@ export function PrintDesk({ list, counts, filter, sort }: DeskProps) {
                           </Badge>
                         )}
                         {row.has_notes > 0 && (
-                          <Badge variant="outline" className="gap-1 border-amber-300 text-amber-800 dark:border-amber-800 dark:text-amber-200">
+                          <Badge variant="outline" className="gap-1 text-paint-ink">
                             <StickyNote aria-hidden="true" />
                             Note
                           </Badge>

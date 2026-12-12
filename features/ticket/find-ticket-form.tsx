@@ -22,7 +22,7 @@ export function FindTicketForm() {
   const isValid = digits.length === 4 || digits.length === 6;
 
   return (
-    <section className="mt-10 rounded-xl border border-dashed px-5 py-5 sm:px-6 sm:py-6" aria-labelledby="find-ticket">
+    <section className="mt-10 rounded-xl bg-card px-5 py-5 sm:px-6 sm:py-6" aria-labelledby="find-ticket">
       <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between lg:gap-8">
         <div className="flex min-w-0 items-center gap-4 lg:flex-1">
           <FoundStub className="h-16 w-auto shrink-0 sm:h-20" />
@@ -43,7 +43,7 @@ export function FindTicketForm() {
           }}
         >
           <div className="flex flex-col gap-1.5 sm:flex-1 lg:flex-none">
-            <div className="flex h-11 items-center rounded-md border border-input shadow-xs transition-[color,box-shadow] focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50 has-[[aria-invalid=true]]:border-destructive has-[[aria-invalid=true]]:ring-3 has-[[aria-invalid=true]]:ring-destructive/20 sm:h-9 lg:w-60 dark:bg-input/30">
+            <div className="flex h-11 items-center rounded-full bg-field pl-1 focus-within:outline-2 focus-within:outline-offset-3 focus-within:outline-paint-ink has-[[aria-invalid=true]]:ring-2 has-[[aria-invalid=true]]:ring-destructive sm:h-10 lg:w-60">
               <span className="pl-3 font-mono text-base tracking-wide text-muted-foreground select-none md:text-sm" aria-hidden="true">
                 PQ-
               </span>
@@ -55,7 +55,8 @@ export function FindTicketForm() {
                 }}
                 placeholder="481920"
                 aria-label={t("ticket_code_label")}
-                aria-invalid={showError}
+                data-bare
+                  aria-invalid={showError}
                 aria-describedby={showError ? "find-ticket-error" : undefined}
                 inputMode="numeric"
                 autoComplete="off"
@@ -69,7 +70,7 @@ export function FindTicketForm() {
               </p>
             )}
           </div>
-          <Button type="submit" variant="outline" className="h-11 sm:h-9" disabled={isPending}>
+          <Button type="submit" variant="outline" className="h-11 sm:h-10" disabled={isPending}>
             {t("find_ticket_button")}
             {isPending ? <Spinner data-icon="inline-end" /> : <ArrowRight data-icon="inline-end" aria-hidden="true" />}
           </Button>
@@ -77,7 +78,7 @@ export function FindTicketForm() {
       </div>
 
       {recent.length > 0 && (
-        <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-dashed pt-4">
+        <div className="mt-4 flex flex-wrap items-center gap-2 border-t pt-4">
           <span className="inline-flex items-center gap-1.5 text-[13px] text-muted-foreground">
             <Clock className="size-3.5" aria-hidden="true" />
             {t("recent_tickets")}
@@ -86,7 +87,7 @@ export function FindTicketForm() {
             <Link
               key={code}
               href={`/ticket/${code}`}
-              className="inline-flex h-11 items-center rounded-lg bg-accent px-3 font-mono text-sm font-semibold tracking-wide text-foreground transition-colors hover:bg-accent/70 sm:h-8"
+              className="inline-flex h-11 items-center rounded-full bg-field px-3.5 text-sm font-semibold tracking-wide text-foreground transition-opacity hover:opacity-85 sm:h-8"
             >
               {code}
             </Link>

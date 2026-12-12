@@ -11,7 +11,7 @@ export default function StaffLoginPage() {
       <main className="flex flex-1 items-start justify-center px-4 pt-10 pb-16 sm:items-center sm:pt-0">
         <Suspense
           fallback={
-            <div className="py-16 text-center text-sm text-zinc-500">
+            <div className="py-16 text-center text-sm text-muted-foreground">
               <Loader2 className="mx-auto mb-2 h-5 w-5 animate-spin" aria-hidden="true" />
               Loading…
             </div>
