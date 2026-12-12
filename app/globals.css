@@ -1,6 +1,10 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
+/* The customer site builds from web/, so name the folders that use classes. */
+@source "../features";
+@source "../shared";
+@source "../web";
 @custom-variant dark (&:where(.dark, .dark *));
 
 /*

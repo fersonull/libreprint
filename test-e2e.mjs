@@ -234,6 +234,15 @@ async function runTests() {
     if (!/^PQ-\d{6}$/.test(uploadData.ticketCode)) throw new Error(`Ticket code is not six digits: ${uploadData.ticketCode}`);
     console.log("✓ Forged sessions rejected, code lookups and sign-ins rate limited, codes are six digits!");
 
+    // Empty uploads are refused with 400 and still count, so no tickets are created here.
+    const upload = (ip) =>
+      fetch(`http://127.0.0.1:${PORT}/api/upload`, { method: "POST", headers: { "X-Forwarded-For": ip }, body: new FormData() }).then((r) => r.status);
+    const uploads = [];
+    for (let i = 0; i < 21; i++) uploads.push(await upload("203.0.113.10"));
+    if (uploads[19] !== 400 || uploads[20] !== 429) throw new Error(`Uploads not limited: ${uploads.join(",")}`);
+    if ((await upload("203.0.113.11")) !== 400) throw new Error("Upload limit leaked across visitors");
+    console.log("✓ Uploads rate limited per visitor!");
+
     console.log("\n=======================================================");
     console.log("✅ ALL LIBREPRINT VERIFICATION TESTS PASSED SUCCESSFULLY!");
     console.log("=======================================================");

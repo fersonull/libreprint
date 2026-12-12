@@ -134,5 +134,12 @@
   "notify_printing_title": "Your prints have started",
   "notify_printing_body": "Ticket {code} is printing now.",
   "notify_ready_title": "Ready for pickup",
-  "notify_ready_body": "Ticket {code} is ready. Show your code at the counter."
+  "notify_ready_body": "Ticket {code} is ready. Show your code at the counter.",
+  "shop_choose": "Choose a print shop",
+  "shop_online": "Online",
+  "shop_offline": "Offline",
+  "shop_checking": "Checking…",
+  "shop_send": "Send files",
+  "shop_retry": "Check again",
+  "shop_unreachable": "Can't reach the shop. It may be closed; try again in a moment."
 }

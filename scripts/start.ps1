@@ -49,7 +49,7 @@
     # Rebuild only if code changed after the last build.
     $buildId = Join-Path $dir ".next\BUILD_ID"
     $builtAt = if (Test-Path $buildId) { (Get-Item $buildId).LastWriteTime } else { [datetime]::MinValue }
-    $sources = @("app", "features", "shared", "public", "package.json", "bun.lock", "next.config.ts", "proxy.ts") |
+    $sources = @("app", "features", "shared", "public", "package.json", "bun.lock", "next.config.ts", "proxy.ts", ".env.local") |
       ForEach-Object { Join-Path $dir $_ } | Where-Object { Test-Path $_ }
     $changed = Get-ChildItem $sources -Recurse -File -ErrorAction SilentlyContinue |
       Where-Object { $_.LastWriteTime -gt $builtAt } | Select-Object -First 1

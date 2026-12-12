@@ -1,0 +1,63 @@
+"use client";
+
+import { Suspense, useCallback, useEffect, useState, type ReactNode } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { ShopProvider, shopFetch, type Shop } from "@/shared/lib/shop";
+import { SHOPS } from "./shops";
+
+const toShop = ({ id, url }: (typeof SHOPS)[number]): Shop => ({
+  id,
+  base: url.replace(/\/+$/, ""),
+  ticketHref: (codeOrId) => `/ticket?${new URLSearchParams({ shop: id, code: codeOrId })}`,
+  uploadHref: `/upload?shop=${id}`,
+  queueHref: `/queue?shop=${id}`,
+  worker: { url: `/sw.js?shop=${id}`, scope: `/n/${id}/` },
+});
+
+// Built once, so a shop keeps the same identity between renders.
+export const ALL_SHOPS = SHOPS.map((entry) => ({ ...entry, shop: toShop(entry) }));
+
+function Gate({ children }: { children: (shop: Shop) => ReactNode }) {
+  const router = useRouter();
+  const id = useSearchParams().get("shop");
+  const found = ALL_SHOPS.find((s) => s.id === id) ?? (!id && ALL_SHOPS.length === 1 ? ALL_SHOPS[0] : undefined);
+
+  useEffect(() => {
+    if (!found) router.replace("/");
+  }, [found, router]);
+
+  return found ? <ShopProvider value={found.shop}>{children(found.shop)}</ShopProvider> : null;
+}
+
+/** Renders a customer page for the shop named in ?shop=. */
+export function ForShop({ children }: { children: (shop: Shop) => ReactNode }) {
+  return (
+    <Suspense>
+      <Gate>{children}</Gate>
+    </Suspense>
+  );
+}
+
+/** Whether the shop's app answers right now; null while checking. `recheck` asks again. */
+export function useOnline(shop: Shop) {
+  const [online, setOnline] = useState<boolean | null>(null);
+  const [round, setRound] = useState(0);
+
+  useEffect(() => {
+    let alive = true;
+    shopFetch(shop, "/api/queue", { signal: AbortSignal.timeout(6000) })
+      // An error or warning page is not the app.
+      .then((res) => res.ok && (res.headers.get("content-type") ?? "").includes("json"))
+      .catch(() => false)
+      .then((up) => alive && setOnline(up));
+    return () => {
+      alive = false;
+    };
+  }, [shop, round]);
+
+  const recheck = useCallback(() => {
+    setOnline(null);
+    setRound((n) => n + 1);
+  }, []);
+  return { online, recheck };
+}

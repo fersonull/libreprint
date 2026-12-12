@@ -57,6 +57,16 @@ iwr -useb https://raw.githubusercontent.com/fersonull/libreprint/main/scripts/st
 
 It opens the staff dashboard and prints the staff, shop Wi-Fi and customer addresses. To stop, close the minimized "libreprint server" and "libreprint link" windows. Settings: `LIBREPRINT_DIR` (project folder, default `C:\Dev\printqueue`), `LIBREPRINT_ZROK_NAME` (reserved zrok name, default `libreprint`), `LIBREPRINT_ZROK` (path to the zrok executable).
 
+### Customer site (optional)
+
+`web/` is a static site customers can open without being on the shop's Wi-Fi. It talks to each shop's app straight from the browser; files are still saved only on the shop computer.
+
+1. List your shops in `web/shops.ts`, using each shop's zrok address.
+2. Deploy the repository to Vercel; `vercel.json` already builds only the site. Or run `bun scripts/build-site.ts` and host `web/out` anywhere.
+3. On each shop computer set `SITE_ORIGIN` in `.env.local` to the site's address, such as `https://your-site.vercel.app`, then run the start script again.
+
+See [the design](docs/multi-shop-design.md).
+
 ### Configuration
 
 Set these in `.env.local` before using it in a shop.
@@ -64,9 +74,10 @@ Set these in `.env.local` before using it in a shop.
 | Variable | What it does | Default |
 |---|---|---|
 | `STAFF_PASSWORD` | Password for the staff sign-in. **Required in production**: staff sign-in stays off until it is set. | `admin` in development only |
+| `SITE_ORIGIN` | Address of the customer site allowed to call this shop. Read at build time. | unset: only this app's own pages |
 | `STAFF_SESSION_SECRET` | Signs staff session cookies. Optional. | a random secret generated once into `data/.session-secret` |
 
-Staff sign-in allows 10 attempts per 15 minutes per visitor, and looking up tickets by code allows 20 per 10 minutes. Both limits live in memory and reset when the server restarts.
+Staff sign-in allows 10 attempts per 15 minutes per visitor, looking up tickets by code allows 20 per 10 minutes, and uploading allows 20 per 10 minutes. All limits live in memory and reset when the server restarts.
 
 ### Notifications
 
@@ -97,6 +108,7 @@ Uploads and the database live in `data/` (`data/uploads/` and `data/printqueue.d
 The code is organised by feature: everything a feature needs lives in one folder, and features don't import each other.
 
 ```
+web/                 The static customer site; reuses features/ and shared/
 app/                 Routing only. Pages compose features; API route files just map a URL to a handler.
 features/
   auth/              Staff sign-in form and sign-in API
@@ -125,6 +137,7 @@ Rules:
 bun run typecheck
 bun run lint
 bun run shared/lib/ticket-progress.check.ts
+bun run shared/server/rate-limit.check.ts
 bun run features/ticket/recent-tickets.check.ts
 bun run shared/i18n/messages.check.ts
 bun --conditions=react-server run features/staff/queries.check.ts

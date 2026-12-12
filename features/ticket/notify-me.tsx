@@ -5,6 +5,7 @@ import { Bell, BellOff, BellRing } from "lucide-react";
 import { Button } from "@/shared/components/ui/button";
 import { Spinner } from "@/shared/components/ui/spinner";
 import { useI18n } from "@/shared/lib/i18n";
+import { shopFetch, useShop, type Shop } from "@/shared/lib/shop";
 import { primeAlertSound } from "./progress-alert";
 
 type Env = "server" | "insecure" | "unsupported" | "ios-install" | "denied" | "ready";
@@ -45,14 +46,29 @@ function keyBytes(base64url: string) {
   return Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
 }
 
-async function currentSubscription() {
-  const reg = await navigator.serviceWorker.getRegistration("/");
+/** getRegistration answers with the closest scope, which for a shop not yet set up is another worker. */
+async function currentSubscription({ worker }: Shop) {
+  const scope = new URL(worker.scope, location.origin).href;
+  const reg = (await navigator.serviceWorker.getRegistrations()).find((r) => r.scope === scope);
   return (await reg?.pushManager.getSubscription()) ?? null;
+}
+
+/** Waits for this registration's worker; `serviceWorker.ready` never settles for a scope the page is outside of. */
+function activated(reg: ServiceWorkerRegistration) {
+  const worker = reg.installing ?? reg.waiting;
+  if (reg.active || !worker) return Promise.resolve();
+  return new Promise<void>((done, fail) => {
+    worker.addEventListener("statechange", () => {
+      if (worker.state === "activated") done();
+      if (worker.state === "redundant") fail(new Error("service worker failed to install"));
+    });
+  });
 }
 
 /** "Notify me" for one ticket: push when it starts printing and when it's ready. */
 export function NotifyMe({ ticketId, vapidPublicKey }: { ticketId: string; vapidPublicKey: string }) {
   const { t, lang } = useI18n();
+  const shop = useShop();
   const env = useSyncExternalStore(noSubscribe, detectEnv, () => "server" as const);
   const [on, setOn] = useState<boolean | null>(null);
   const [busy, setBusy] = useState(false);
@@ -62,13 +78,13 @@ export function NotifyMe({ ticketId, vapidPublicKey }: { ticketId: string; vapid
   useEffect(() => {
     if (env !== "ready") return;
     let alive = true;
-    currentSubscription()
+    currentSubscription(shop)
       .then((sub) => alive && setOn(!!sub && sub.endpoint === remembered(ticketId)))
       .catch(() => alive && setOn(false));
     return () => {
       alive = false;
     };
-  }, [env, ticketId]);
+  }, [env, ticketId, shop]);
 
   const turnOn = async () => {
     primeAlertSound();
@@ -80,8 +96,8 @@ export function NotifyMe({ ticketId, vapidPublicKey }: { ticketId: string; vapid
         setDenied(permission === "denied");
         return;
       }
-      const reg = await navigator.serviceWorker.register("/sw.js");
-      await navigator.serviceWorker.ready;
+      const reg = await navigator.serviceWorker.register(shop.worker.url, { scope: shop.worker.scope });
+      await activated(reg);
       const options = { userVisibleOnly: true, applicationServerKey: keyBytes(vapidPublicKey) };
       let sub = await reg.pushManager.getSubscription();
       try {
@@ -91,7 +107,7 @@ export function NotifyMe({ ticketId, vapidPublicKey }: { ticketId: string; vapid
         await sub?.unsubscribe();
         sub = await reg.pushManager.subscribe(options);
       }
-      const res = await fetch(`/api/tickets/${ticketId}/push`, {
+      const res = await shopFetch(shop, `/api/tickets/${ticketId}/push`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ subscription: sub.toJSON(), lang }),
@@ -110,9 +126,9 @@ export function NotifyMe({ ticketId, vapidPublicKey }: { ticketId: string; vapid
   const turnOff = async () => {
     setBusy(true);
     try {
-      const sub = await currentSubscription();
+      const sub = await currentSubscription(shop);
       if (sub) {
-        await fetch(`/api/tickets/${ticketId}/push`, {
+        await shopFetch(shop, `/api/tickets/${ticketId}/push`, {
           method: "DELETE",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ endpoint: sub.endpoint }),

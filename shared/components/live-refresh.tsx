@@ -6,15 +6,16 @@ import { useRouter } from "next/navigation";
 /**
  * Re-renders the current Server Component page on an interval so queues stay
  * live. router.refresh keeps client state (search text, scroll) intact.
+ * Pages that fetch their own data pass `onTick` instead.
  */
-export function LiveRefresh({ seconds = 5 }: { seconds?: number }) {
+export function LiveRefresh({ seconds = 5, onTick }: { seconds?: number; onTick?: () => void }) {
   const router = useRouter();
   useEffect(() => {
     const id = setInterval(() => {
-      if (document.visibilityState === "visible") router.refresh();
+      if (document.visibilityState === "visible") (onTick ?? router.refresh)();
     }, seconds * 1000);
     return () => clearInterval(id);
-  }, [router, seconds]);
+  }, [router, seconds, onTick]);
 
   return (
     <span className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground" title={`Updates every ${seconds}s`}>

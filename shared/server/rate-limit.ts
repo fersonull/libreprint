@@ -18,15 +18,15 @@ export function resetRateLimit(key: string) {
   hits.delete(key);
 }
 
+const PRIVATE_IP = /^(10\.|127\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|::1$|::ffff:127\.|f[cd][0-9a-f]{2}:|fe80:)/i;
+
 /**
- * The visitor's IP. Through Cloudflare Tunnel every request arrives from localhost,
- * so the forwarded headers are the only way to tell visitors apart.
+ * The visitor's IP, for rate limits. Through a tunnel every request arrives from localhost, so only
+ * x-forwarded-for tells visitors apart. A visitor can put anything at its start; the proxy appends
+ * the real address (zrok then adds its own private one), so take the last public entry.
+ * shortcut: someone on the shop Wi-Fi with no proxy can still fake it; needs the socket address to fix.
  */
 export function clientIp(headers: Headers): string {
-  return (
-    headers.get("cf-connecting-ip") ??
-    headers.get("x-forwarded-for")?.split(",")[0].trim() ??
-    headers.get("x-real-ip") ??
-    "local"
-  );
+  const chain = headers.get("x-forwarded-for")?.split(",").map((ip) => ip.trim()) ?? [];
+  return chain.findLast((ip) => !PRIVATE_IP.test(ip)) ?? chain.at(-1) ?? "local";
 }

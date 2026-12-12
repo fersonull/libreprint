@@ -9,12 +9,14 @@ import { Spinner } from "@/shared/components/ui/spinner";
 import { useI18n } from "@/shared/lib/i18n";
 import { TicketImageTemplate, type TicketImageData } from "./ticket-image-template";
 import { deliverImage } from "./deliver-image";
+import { useShop } from "@/shared/lib/shop";
 
 type Props = Omit<TicketImageData, "trackUrl">;
 
 /** Renders the ticket image template off screen only while saving, then captures it. */
 export function SaveTicketImageButton(props: Props) {
   const { t } = useI18n();
+  const shop = useShop();
   const templateRef = useRef<HTMLDivElement>(null);
   const [state, setState] = useState<"idle" | "saving" | "error">("idle");
 
@@ -55,7 +57,7 @@ export function SaveTicketImageButton(props: Props) {
           <div aria-hidden="true" inert className="pointer-events-none fixed top-0 left-[-10000px]">
             <TicketImageTemplate
               ref={templateRef}
-              data={{ ...props, trackUrl: `${window.location.host}/ticket/${props.ticketCode}` }}
+              data={{ ...props, trackUrl: `${window.location.host}${shop.ticketHref(props.ticketCode)}` }}
               labels={{
                 heading: t("ticket_image_heading"),
                 claimCode: t("claim_code"),

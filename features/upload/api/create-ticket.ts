@@ -4,6 +4,7 @@ import { generateTicketCode } from "../ticket-code";
 import { saveFile } from "@/shared/server/storage";
 import { emitStatusUpdate } from "@/shared/server/live-updates";
 import { MAX_FILE_SIZE_BYTES, MAX_TOTAL_UPLOAD_BYTES, MAX_UPLOAD_REQUEST_BYTES } from "../limits";
+import { clientIp, isRateLimited } from "@/shared/server/rate-limit";
 import crypto from "crypto";
 
 const ALLOWED_EXTENSIONS = new Set([".pdf", ".docx", ".doc", ".png", ".jpg", ".jpeg"]);
@@ -50,6 +51,11 @@ async function readLimitedFormData(request: Request): Promise<FormData | null> {
 
 export async function POST(request: Request) {
   try {
+    // Generous, because everyone on one Wi-Fi shares an address.
+    if (isRateLimited(`upload:${clientIp(request.headers)}`, 20, 10 * 60_000)) {
+      return NextResponse.json({ error: "Too many uploads. Wait a few minutes and try again." }, { status: 429 });
+    }
+
     const contentLength = Number(request.headers.get("content-length"));
     if (contentLength > MAX_UPLOAD_REQUEST_BYTES) {
       return NextResponse.json({ error: "Upload request exceeds the 105 MB limit." }, { status: 413 });
