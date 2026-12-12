@@ -14,6 +14,7 @@ export type Shop = {
   ticketHref: (codeOrId: string) => string;
   uploadHref: string;
   queueHref: string;
+  howToHref: string;
   /** Notification worker: the site needs one registration per shop, each with that shop's push key. */
   worker: { url: string; scope: string };
 };
@@ -24,6 +25,7 @@ export const OWN_SHOP: Shop = {
   ticketHref: (codeOrId) => `/ticket/${codeOrId}`,
   uploadHref: "/upload",
   queueHref: "/queue",
+  howToHref: "/how-to",
   worker: { url: "/sw.js", scope: "/" },
 };
 

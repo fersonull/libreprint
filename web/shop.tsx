@@ -11,6 +11,7 @@ const toShop = ({ id, url }: (typeof SHOPS)[number]): Shop => ({
   ticketHref: (codeOrId) => `/ticket?${new URLSearchParams({ shop: id, code: codeOrId })}`,
   uploadHref: `/upload?shop=${id}`,
   queueHref: `/queue?shop=${id}`,
+  howToHref: `/how-to?shop=${id}`,
   worker: { url: `/sw.js?shop=${id}`, scope: `/n/${id}/` },
 });
 
