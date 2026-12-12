@@ -36,10 +36,7 @@ export function PrintDesk({ list, counts, filter, sort }: DeskProps) {
   return (
     <div className="flex flex-col gap-6">
       <header className="flex items-start justify-between gap-4">
-        <div className="flex flex-col gap-1">
-          <h1 className="text-[22px] font-[650] tracking-[-0.02em]">Print desk</h1>
-          <p className="text-sm text-muted-foreground">Tickets waiting at the counter. Open one to preview and print it.</p>
-        </div>
+        <h1 className="text-[22px] font-[650] tracking-[-0.02em]">Print desk</h1>
         <LiveRefresh />
       </header>
 
@@ -61,7 +58,6 @@ export function PrintDesk({ list, counts, filter, sort }: DeskProps) {
           <div className="flex flex-col items-center gap-2 px-6 py-14 text-center">
             <EmptyTray className="mb-2 h-24 w-auto" />
             <h2 className="font-medium">{filter === "active" ? t("empty_queue_title") : t("no_search_results")}</h2>
-            {filter === "active" && <p className="max-w-sm text-sm text-muted-foreground">{t("empty_queue_body")}</p>}
           </div>
         ) : (
           <Table>

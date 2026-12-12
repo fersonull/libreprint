@@ -5,7 +5,7 @@ import { StatusBadge, PrintStatus } from "@/shared/components/status-badge";
 import { Ticket, PrintFile } from "@/shared/server/db";
 import { PaperTicket } from "./paper-ticket";
 import { useI18n } from "@/shared/lib/i18n";
-import { RefreshCw, Printer, StickyNote } from "lucide-react";
+import { RefreshCw, StickyNote } from "lucide-react";
 import { StatusPlates, type PlateStage } from "@/shared/components/illustrations";
 import { FileGlyph, FileName } from "@/shared/components/file-glyph";
 import { formatFileSize } from "@/shared/lib/utils";
@@ -237,14 +237,6 @@ export function TicketTracker({ initialTicket, initialFiles, vapidPublicKey }: T
           ))}
         </ul>
       </section>
-
-      <p className="flex items-start gap-2.5 px-1 text-[13px] leading-relaxed text-muted-foreground">
-        <Printer className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-        <span>
-          <span className="font-semibold text-foreground">{t("how_to_collect_title")}. </span>
-          {t("how_to_collect_body")}
-        </span>
-      </p>
     </div>
   );
 }

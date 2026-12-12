@@ -59,7 +59,6 @@ export function LoginForm() {
         <h1 className="mt-5 text-[22px] font-[650] tracking-[-0.02em] text-foreground">
           {t("sign_in_title")}
         </h1>
-        <p className="mx-auto mt-2 max-w-[34ch] text-sm leading-relaxed text-muted-foreground">{t("sign_in_subtitle")}</p>
       </div>
 
       <form
@@ -116,10 +115,6 @@ export function LoginForm() {
           )}
         </Button>
       </form>
-
-      <p className="mt-5 text-center text-xs text-muted-foreground">
-        Default password: <code className="rounded-sm bg-field px-1.5 py-0.5 text-foreground">admin</code>
-      </p>
     </div>
   );
 }
