@@ -38,11 +38,11 @@ function Crumb({ pathname }: { pathname: string }) {
   const label = current?.title ?? (isTicket ? "Ticket" : "Overview");
   return (
     <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-1.5 text-sm">
-      <span className="text-muted-foreground">Staff</span>
-      <ChevronRight className="size-3.5 text-muted-foreground" aria-hidden="true" />
+      <span className="hidden text-muted-foreground sm:inline">Staff</span>
+      <ChevronRight className="hidden size-3.5 text-muted-foreground sm:block" aria-hidden="true" />
       {isTicket ? (
         <>
-          <Link href="/staff/dashboard/print-desk" className="text-muted-foreground hover:text-foreground">
+          <Link href="/staff/dashboard/print-desk" className="whitespace-nowrap text-muted-foreground hover:text-foreground">
             Print desk
           </Link>
           <ChevronRight className="size-3.5 text-muted-foreground" aria-hidden="true" />
@@ -78,7 +78,7 @@ export function StaffShell({ children }: { children: ReactNode }) {
   return (
     <TooltipProvider delayDuration={150}>
       <div className="flex min-h-screen bg-background text-foreground">
-        {mobileOpen && <div onClick={closeMobile} className="fixed inset-0 z-40 bg-black/40 md:hidden" aria-hidden="true" />}
+        {mobileOpen && <div onClick={closeMobile} className="fixed inset-0 z-40 bg-black/60 md:hidden" aria-hidden="true" />}
 
         <aside
           className={cn(
@@ -115,10 +115,10 @@ export function StaffShell({ children }: { children: ReactNode }) {
                     onClick={closeMobile}
                     aria-current={active ? "page" : undefined}
                     className={cn(
-                      "flex h-10 items-center gap-3 rounded-md px-3 text-sm font-medium transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
+                      "flex h-11 shrink-0 items-center gap-3 rounded-full px-4 text-sm font-semibold transition-colors",
                       collapsed && "md:justify-center md:px-0",
                       active
-                        ? "bg-sidebar-accent text-sidebar-accent-foreground"
+                        ? "bg-sidebar-primary text-sidebar-primary-foreground"
                         : "text-muted-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
                     )}
                   >
@@ -140,7 +140,7 @@ export function StaffShell({ children }: { children: ReactNode }) {
                 type="button"
                 onClick={signOut}
                 className={cn(
-                  "flex h-10 w-full items-center gap-3 rounded-md px-3 text-sm font-medium text-muted-foreground transition-colors outline-none hover:bg-destructive/10 hover:text-destructive focus-visible:ring-3 focus-visible:ring-ring/50",
+                  "flex h-11 w-full items-center gap-3 rounded-full px-4 text-sm font-semibold text-muted-foreground transition-colors outline-none hover:bg-sidebar-accent hover:text-destructive focus-visible:ring-3 focus-visible:ring-ring/50",
                   collapsed && "md:justify-center md:px-0"
                 )}
               >
@@ -152,7 +152,7 @@ export function StaffShell({ children }: { children: ReactNode }) {
         </aside>
 
         <div className="flex min-w-0 flex-1 flex-col">
-          <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-3 border-b bg-background/90 px-4 backdrop-blur-md sm:px-6">
+          <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-3 bg-background/90 px-4 backdrop-blur-md sm:px-6">
             <div className="flex min-w-0 items-center gap-2">
               <Button variant="ghost" size="icon" onClick={openMobile} aria-label="Open menu" className="-ml-2 md:hidden">
                 <PanelLeft />

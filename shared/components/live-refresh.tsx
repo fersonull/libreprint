@@ -19,8 +19,8 @@ export function LiveRefresh({ seconds = 5 }: { seconds?: number }) {
   return (
     <span className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground" title={`Updates every ${seconds}s`}>
       <span className="relative flex size-2" aria-hidden="true">
-        <span className="absolute inline-flex size-full rounded-full bg-emerald-500 opacity-60 animate-pulse-subtle" />
-        <span className="relative inline-flex size-2 rounded-full bg-emerald-500" />
+        <span className="absolute inline-flex size-full rounded-full bg-paint opacity-60 animate-pulse-subtle" />
+        <span className="relative inline-flex size-2 rounded-full bg-paint" />
       </span>
       Live
     </span>

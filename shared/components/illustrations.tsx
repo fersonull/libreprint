@@ -7,14 +7,14 @@ import React from "react";
  */
 
 const INK = "var(--ill-ink)";
-const PAPER = "var(--ill-paper)";
-const BODY = "var(--ill-body)";
+const PAPER = "var(--ill-fill)";
+const BODY = "var(--ill-fill)";
 const SHADE = "var(--ill-shade)";
 const LINE = "var(--ill-line)";
 const ACCENT = "var(--ill-accent)";
 const ACCENT_SOFT = "var(--ill-accent-soft)";
 // inactive plates are outline drawings, but still opaque so shapes never show through each other
-const OFF = "var(--card)";
+const OFF = "var(--ill-fill)";
 
 type IllProps = { className?: string };
 
@@ -114,7 +114,7 @@ function PlateDone({ on }: { on: boolean }) {
         <line x1="35" y1="37" x2="50" y2="37" stroke={LINE} />
       </g>
       <circle cx="72" cy="50" r="11" fill={on ? ACCENT : PAPER} stroke={on ? ACCENT : INK} strokeWidth="2" />
-      <path d="M67 50.5 L70.5 54 L77 47" stroke={on ? PAPER : INK} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M67 50.5 L70.5 54 L77 47" stroke={on ? "#000" : INK} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
     </g>
   );
 }
@@ -190,7 +190,7 @@ export function CounterBell({ className = "" }: IllProps) {
       <ellipse cx="80" cy="100" rx="56" ry="3.5" fill={SHADE} />
       <rect x="72" y="18" width="16" height="8" rx="3" fill={INK} />
       <rect x="77" y="25" width="6" height="9" fill={INK} />
-      <path d="M36 82 C36 52 56 34 80 34 C104 34 124 52 124 82 Z" fill={ACCENT_SOFT} stroke={INK} strokeWidth="2" strokeLinejoin="round" />
+      <path d="M36 82 C36 52 56 34 80 34 C104 34 124 52 124 82 Z" fill={PAPER} stroke={INK} strokeWidth="2" strokeLinejoin="round" />
       <path d="M54 62 C58 52 66 46 74 44" stroke={ACCENT} strokeWidth="3" strokeLinecap="round" />
       <rect x="26" y="82" width="108" height="12" rx="4" fill={BODY} stroke={INK} strokeWidth="2" />
       {/* ticket stub resting beside it */}
@@ -250,7 +250,7 @@ export function MissingStub({ className = "" }: IllProps) {
         <line x1="40" y1="73" x2="66" y2="73" stroke={LINE} strokeWidth="2" strokeLinecap="round" />
       </g>
       {/* magnifier */}
-      <circle cx="116" cy="70" r="15" fill={ACCENT_SOFT} stroke={INK} strokeWidth="2" />
+      <circle cx="116" cy="70" r="15" fill={PAPER} stroke={INK} strokeWidth="2" />
       <path d="M127 81 L140 94" stroke={INK} strokeWidth="5" strokeLinecap="round" />
       <path d="M108 65 a9 9 0 0 1 8 -5" stroke={ACCENT} strokeWidth="2.5" strokeLinecap="round" />
     </svg>

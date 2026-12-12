@@ -143,7 +143,7 @@ export function NotifyMe({ ticketId, vapidPublicKey }: { ticketId: string; vapid
     return (
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="flex items-center gap-2 text-[13px] font-medium text-foreground">
-          <BellRing className="size-4 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
+          <BellRing className="size-4 text-paint-ink" aria-hidden="true" />
           {t("notify_on")}
         </p>
         <Button variant="ghost" size="sm" className="h-11 text-muted-foreground sm:h-8" onClick={turnOff} disabled={busy}>

@@ -162,7 +162,7 @@ export function TicketWorkspace({ ticket, initialFiles }: { ticket: Ticket; init
           className="h-1.5 overflow-hidden rounded-full bg-muted"
         >
           <div
-            className="h-full rounded-full bg-primary transition-[width] duration-500"
+            className="h-full rounded-full bg-paint transition-[width] duration-500"
             style={{ width: `${printable.length ? (doneCount / printable.length) * 100 : 0}%` }}
           />
         </div>
@@ -236,10 +236,10 @@ export function TicketWorkspace({ ticket, initialFiles }: { ticket: Ticket; init
 
 function StatusDot({ status }: { status: PrintStatus }) {
   const tone = {
-    queued: "bg-amber-500",
-    printing: "bg-primary animate-pulse-subtle",
-    done: "bg-emerald-500",
-    cancelled: "bg-rose-500",
+    queued: "bg-muted-foreground",
+    printing: "bg-paint animate-pulse-subtle",
+    done: "bg-paint",
+    cancelled: "bg-destructive",
   }[status];
   return (
     <span className="flex shrink-0 items-center" title={status}>
@@ -335,10 +335,10 @@ function DocumentPanel({
 
       {file.notes && (
         <div className="border-b p-4 sm:p-5">
-          <Alert className="border-amber-300 bg-amber-50 text-amber-950 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-100">
-            <StickyNote aria-hidden="true" />
+          <Alert className="bg-field">
+            <StickyNote aria-hidden="true" className="text-paint-ink" />
             <AlertTitle>Customer note</AlertTitle>
-            <AlertDescription className="text-amber-900 dark:text-amber-200">{file.notes}</AlertDescription>
+            <AlertDescription className="text-foreground">{file.notes}</AlertDescription>
           </Alert>
         </div>
       )}

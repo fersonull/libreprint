@@ -31,20 +31,19 @@ export function SegmentedToggle<T extends string>({
   return (
     <ToggleGroup
       type="single"
-      variant="outline"
-      spacing={0}
+      spacing={0.5}
       value={value}
       // Radix sends "" when the active item is clicked again; keep a choice.
       onValueChange={(next) => next && onChange(next as T)}
       aria-label={label}
-      className={cn("grid w-full", className)}
+      className={cn("grid w-full rounded-full bg-field p-1", className)}
       style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }}
     >
       {options.map(({ value: v, label: l, icon: Icon }) => (
         <ToggleGroupItem
           key={v}
           value={v}
-          className="h-11 min-w-0 px-1! text-[13px] whitespace-nowrap text-muted-foreground sm:px-2! sm:text-sm data-[state=on]:font-medium data-[state=on]:text-foreground sm:h-9"
+          className="h-11 min-w-0 rounded-full px-1! text-[13px] font-semibold whitespace-nowrap text-muted-foreground hover:bg-transparent data-[state=on]:bg-primary data-[state=on]:text-primary-foreground data-[state=on]:hover:text-primary-foreground sm:h-9 sm:px-2! sm:text-sm"
         >
           {Icon && <Icon data-icon="inline-start" aria-hidden="true" />}
           <span className="truncate">{l}</span>

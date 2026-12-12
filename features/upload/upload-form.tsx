@@ -232,7 +232,7 @@ export function UploadForm() {
       type="submit"
       size="lg"
       disabled={isSubmitting || fileList.length === 0}
-      className={cn("h-11", className)}
+      className={className}
     >
       {isSubmitting ? (
         <>
@@ -257,7 +257,7 @@ export function UploadForm() {
       {/* Left: who is printing, and what */}
       <Card className="gap-0 py-0">
         {errorMessage && (
-          <Alert variant="destructive" className="rounded-none border-0 border-b px-5 py-4 sm:px-6">
+          <Alert variant="destructive" className="rounded-none border-b px-5 py-4 sm:px-6">
             <AlertCircle aria-hidden="true" />
             <AlertDescription>{errorMessage}</AlertDescription>
             <AlertAction>
@@ -322,9 +322,9 @@ export function UploadForm() {
             onDragLeave={handleDragLeave}
             onDrop={handleDrop}
             className={cn(
-              "flex cursor-pointer flex-col items-center justify-center gap-1 rounded-lg border border-dashed text-center transition-colors focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50",
+              "flex cursor-pointer flex-col items-center justify-center gap-1 rounded-lg bg-background text-center transition-shadow focus-within:outline-2 focus-within:outline-offset-3 focus-within:outline-paint-ink",
               fileList.length > 0 ? "px-4 py-5" : "px-6 pt-6 pb-8",
-              isDragging ? "border-foreground bg-muted" : "border-input hover:bg-muted/50"
+              isDragging && "ring-2 ring-paint"
             )}
           >
             <input
@@ -404,7 +404,6 @@ export function UploadForm() {
             size="lg"
             onClick={() => setConfirmClearOpen(true)}
             disabled={fileList.length === 0 || isSubmitting}
-            className="h-11"
           >
             {t("clear_all")}
           </Button>
@@ -413,7 +412,7 @@ export function UploadForm() {
       </Card>
 
       {/* Phones and tablets: keep the main action in reach */}
-      <div className="fixed inset-x-0 bottom-0 z-30 border-t bg-background/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-md lg:hidden">
+      <div className="fixed inset-x-0 bottom-0 z-30 bg-background/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-md lg:hidden">
         <div className="mx-auto max-w-2xl">{submitButton("w-full")}</div>
       </div>
 

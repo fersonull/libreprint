@@ -95,7 +95,7 @@ export function PrintSettings({
       <div className="grid grid-cols-1 gap-5 min-[400px]:grid-cols-2">
         <FieldSet className="gap-2">
           <FieldLegend variant="label">{t("copies")}</FieldLegend>
-          <div className="flex h-[46px] items-center rounded-md border border-input shadow-xs sm:h-9">
+          <div className="flex h-[46px] items-center rounded-full bg-field sm:h-10">
             <Button
               type="button"
               variant="ghost"
@@ -103,7 +103,7 @@ export function PrintSettings({
               aria-label={t("fewer_copies")}
               onClick={() => change({ copies: Math.max(1, item.copies - 1) })}
               disabled={item.copies <= 1}
-              className="h-full w-11 rounded-none first:rounded-l-md last:rounded-r-md sm:w-9"
+              className="h-full w-11 sm:w-10"
             >
               <Minus />
             </Button>
@@ -120,7 +120,7 @@ export function PrintSettings({
               aria-label={t("more_copies")}
               onClick={() => change({ copies: Math.min(MAX_COPIES, item.copies + 1) })}
               disabled={item.copies >= MAX_COPIES}
-              className="h-full w-11 rounded-none first:rounded-l-md last:rounded-r-md sm:w-9"
+              className="h-full w-11 sm:w-10"
             >
               <Plus />
             </Button>

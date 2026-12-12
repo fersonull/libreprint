@@ -89,7 +89,7 @@ export function Pager({
               </PaginationItem>
             ) : (
               <PaginationItem key={p} className={p === page ? "" : "hidden sm:block"}>
-                <Button asChild variant={p === page ? "outline" : "ghost"} size="icon">
+                <Button asChild variant={p === page ? "default" : "ghost"} size="icon">
                   <Link href={href({ page: p })} aria-current={p === page ? "page" : undefined}>
                     {p}
                   </Link>

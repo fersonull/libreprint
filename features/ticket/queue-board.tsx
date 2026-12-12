@@ -18,7 +18,7 @@ export function QueueBoard({ waiting, ready, paging }: { waiting: PublicQueueEnt
     <div className="flex flex-col gap-8">
       <header className="flex flex-col gap-2">
         <div className="flex items-center justify-between gap-3">
-          <h1 className="text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">{t("queue_title")}</h1>
+          <h1 className="text-[22px] font-[650] tracking-[-0.02em] text-foreground">{t("queue_title")}</h1>
           <LiveRefresh />
         </div>
         <p className="max-w-[60ch] text-pretty text-muted-foreground">{t("queue_subtitle")}</p>
@@ -29,7 +29,7 @@ export function QueueBoard({ waiting, ready, paging }: { waiting: PublicQueueEnt
           {t("stage_done")} <span className="font-normal text-muted-foreground">· {ready.length}</span>
         </h2>
         {ready.length === 0 ? (
-          <p className="rounded-xl border border-dashed px-4 py-6 text-center text-sm text-muted-foreground">
+          <p className="px-4 py-6 text-center text-sm text-muted-foreground">
             {t("queue_none_ready")}
           </p>
         ) : (
@@ -37,7 +37,7 @@ export function QueueBoard({ waiting, ready, paging }: { waiting: PublicQueueEnt
             {ready.map((e, i) => (
               <li
                 key={i}
-                className="rounded-xl bg-emerald-50 px-4 py-3 text-center font-mono text-xl font-semibold tracking-wide text-emerald-900 dark:bg-emerald-950/50 dark:text-emerald-200"
+                className="rounded-xl bg-paint px-4 py-3 text-center text-xl font-semibold tracking-wide text-black"
               >
                 {e.code}
               </li>
@@ -51,11 +51,11 @@ export function QueueBoard({ waiting, ready, paging }: { waiting: PublicQueueEnt
           {t("queue_in_line")} <span className="font-normal text-muted-foreground">· {paging.total}</span>
         </h2>
         {waiting.length === 0 ? (
-          <p className="rounded-xl border border-dashed px-4 py-6 text-center text-sm text-muted-foreground">
+          <p className="px-4 py-6 text-center text-sm text-muted-foreground">
             {t("queue_none_waiting")}
           </p>
         ) : (
-          <ol className="divide-y rounded-xl border bg-card">
+          <ol className="divide-y rounded-xl bg-card">
             {waiting.map((e, i) => (
               <li key={i} className="flex items-center gap-4 px-4 py-3">
                 <span className="w-6 text-right text-sm tabular-nums text-muted-foreground">{offset + i + 1}</span>

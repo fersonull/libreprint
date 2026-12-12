@@ -31,7 +31,7 @@ export function TransactionsTable({
   return (
     <div className="flex flex-col gap-6">
       <header className="flex flex-col gap-1">
-        <h1 className="text-2xl font-semibold tracking-tight">Transactions</h1>
+        <h1 className="text-[22px] font-[650] tracking-[-0.02em]">Transactions</h1>
         <p className="text-sm text-muted-foreground">Every ticket ever submitted. Search, filter and export.</p>
       </header>
 
@@ -55,7 +55,7 @@ export function TransactionsTable({
         defaultSort="newest"
         searchPlaceholder="Search ticket or client"
       >
-        <Button asChild variant="outline" className="h-10 sm:h-9">
+        <Button asChild variant="outline" className="h-11">
           <a href={exportHref} download>
             <Download data-icon="inline-start" aria-hidden="true" />
             Export CSV

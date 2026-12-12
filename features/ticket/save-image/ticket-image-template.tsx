@@ -30,51 +30,51 @@ export function TicketImageTemplate({ ref, data, labels }: { ref: Ref<HTMLDivEle
   const time = created.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
 
   return (
-    <div ref={ref} className="w-[420px] bg-[#ececec] p-6 font-sans text-[#18181b]">
+    <div ref={ref} className="w-[420px] bg-[#f2f2f3] p-6 font-sans text-[#101012]">
       <div className="rounded-[22px] bg-white">
         <div className="flex items-center justify-between px-7 pt-6">
           <LibrePrintLogo size={26} variant="ink" />
-          <span className="text-[12px] font-medium tracking-wide text-[#52525b] uppercase">{labels.heading}</span>
+          <span className="text-[12px] font-medium tracking-wide text-[#5c5c64] uppercase">{labels.heading}</span>
         </div>
 
         <div className="px-7 pt-7 pb-8 text-center">
-          <p className="text-[13px] font-medium text-[#52525b]">{labels.claimCode}</p>
+          <p className="text-[13px] font-medium text-[#5c5c64]">{labels.claimCode}</p>
           <p className="mt-2 font-mono text-[56px] leading-none font-bold tracking-[-0.03em]">
-            <span className="bg-[linear-gradient(transparent_58%,#fde68a_58%,#fde68a_92%,transparent_92%)] px-[0.1em]">
+            <span className="bg-[linear-gradient(transparent_58%,#ffbe1a_58%,#ffbe1a_92%,transparent_92%)] px-[0.1em]">
               {data.ticketCode}
             </span>
           </p>
-          <p className="mt-5 text-[15px] text-[#52525b]">
-            <span className="font-semibold text-[#18181b]">{data.clientName}</span>
+          <p className="mt-5 text-[15px] text-[#5c5c64]">
+            <span className="font-semibold text-[#101012]">{data.clientName}</span>
             {" · "}
             {data.totalFiles} {labels.documents}
           </p>
-          <p className="mt-1 font-mono text-[12px] text-[#52525b] tabular-nums">
+          <p className="mt-1 font-mono text-[12px] text-[#5c5c64] tabular-nums">
             {labels.submitted} {date} · {time}
           </p>
         </div>
 
         {/* Tear line, with notches painted in the backdrop colour so they always sit on it. */}
         <div className="relative">
-          <div className="mx-6 border-t-2 border-dashed border-[#d4d4d8]" />
-          <span className="absolute top-1/2 -left-[13px] size-[26px] -translate-y-1/2 rounded-full bg-[#ececec]" />
-          <span className="absolute top-1/2 -right-[13px] size-[26px] -translate-y-1/2 rounded-full bg-[#ececec]" />
+          <div className="mx-6 border-t-2 border-dashed border-[#e5e5e8]" />
+          <span className="absolute top-1/2 -left-[13px] size-[26px] -translate-y-1/2 rounded-full bg-[#f2f2f3]" />
+          <span className="absolute top-1/2 -right-[13px] size-[26px] -translate-y-1/2 rounded-full bg-[#f2f2f3]" />
         </div>
 
         <div className="px-7 pt-6 pb-7">
           <p className="text-[14px] font-semibold">{labels.howTo}</p>
           <ol className="mt-3 flex flex-col gap-2.5">
             {labels.steps.map((step, i) => (
-              <li key={i} className="flex gap-3 text-[13px] leading-snug text-[#3f3f46]">
-                <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-[#18181b] font-mono text-[11px] font-bold text-white">
+              <li key={i} className="flex gap-3 text-[13px] leading-snug text-[#101012]">
+                <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-[#101012] font-mono text-[11px] font-bold text-white">
                   {i + 1}
                 </span>
                 <span className="pt-px">{step}</span>
               </li>
             ))}
           </ol>
-          <div className="mt-5 rounded-xl bg-[#f4f4f5] px-4 py-3">
-            <p className="text-[11px] font-medium text-[#52525b]">{labels.track}</p>
+          <div className="mt-5 rounded-xl bg-[#f2f2f3] px-4 py-3">
+            <p className="text-[11px] font-medium text-[#5c5c64]">{labels.track}</p>
             <p className="mt-0.5 font-mono text-[13px] font-semibold break-all">{data.trackUrl}</p>
           </div>
         </div>

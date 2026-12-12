@@ -49,8 +49,8 @@ export function FileList({
           <li
             key={item.id}
             className={cn(
-              "rounded-lg border transition-colors duration-200 animate-in fade-in slide-in-from-bottom-1",
-              selected ? "border-foreground/25 bg-muted/50" : "border-border bg-card hover:bg-muted/40"
+              "rounded-lg bg-background transition-shadow duration-200 animate-in fade-in slide-in-from-bottom-1",
+              selected && "ring-2 ring-paint"
             )}
           >
             <div className="flex items-center gap-1 pr-1.5">

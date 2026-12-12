@@ -64,7 +64,7 @@ export function PaperTicket({ ticketCode, clientName, createdAt, totalFiles }: P
 
   return (
     <div>
-      <div className="drop-shadow-[0_18px_28px_oklch(0_0_0/0.12)] dark:drop-shadow-none">
+      <div>
         <div
           className="rounded-2xl bg-card"
           style={{ ["--tear" as string]: "68%", mask: notchMask, WebkitMask: notchMask }}
@@ -80,9 +80,9 @@ export function PaperTicket({ ticketCode, clientName, createdAt, totalFiles }: P
                 onClick={handleCopy}
                 aria-label={copyLabel}
                 title={copyLabel}
-                className={`inline-flex size-11 shrink-0 items-center justify-center rounded-lg transition-colors ${
+                className={`inline-flex size-11 shrink-0 items-center justify-center rounded-full transition-colors ${
                   copyState === "copied"
-                    ? "text-emerald-600 dark:text-emerald-400"
+                    ? "text-paint-ink"
                     : "text-muted-foreground hover:bg-accent hover:text-foreground"
                 }`}
               >
