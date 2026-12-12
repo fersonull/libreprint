@@ -170,5 +170,10 @@
   "settings_theme": "Appearance",
   "theme_light": "Light",
   "theme_dark": "Dark",
-  "theme_system": "Auto"
+  "theme_system": "Auto",
+  "install_title": "Install libreprint",
+  "install_body": "Open it from your home screen, like an app.",
+  "install_ios": "Tap Share, then Add to Home Screen.",
+  "install_button": "Install",
+  "install_dismiss": "Not now"
 }

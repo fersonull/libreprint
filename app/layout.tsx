@@ -28,8 +28,9 @@ export const viewport: Viewport = {
 /* Apply the saved theme before first paint so dark mode never flashes light. */
 const themeScript = `(function(){try{var t=localStorage.getItem("libreprint_theme");var d=t==="dark"||((!t||t==="system")&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.classList.toggle("dark",d)}catch(e){}})()`;
 
-/* The worker makes the site installable and shows an offline screen instead of the browser's error. */
-const workerScript = `if("serviceWorker" in navigator)addEventListener("load",function(){navigator.serviceWorker.register("/sw.js").catch(function(){})})`;
+/* The worker makes the site installable and shows an offline screen instead of the browser's error.
+   The install event is kept for InstallCta, because it can fire before React is running. */
+const workerScript = `if("serviceWorker" in navigator)addEventListener("load",function(){navigator.serviceWorker.register("/sw.js").catch(function(){})});addEventListener("beforeinstallprompt",function(e){e.preventDefault();window.installPrompt=e;dispatchEvent(new Event("installchange"))});addEventListener("appinstalled",function(){window.installPrompt=null;dispatchEvent(new Event("installchange"))})`;
 
 export default function RootLayout({
   children,

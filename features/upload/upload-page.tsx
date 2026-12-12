@@ -3,6 +3,7 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { Navbar } from "@/shared/components/navbar";
+import { InstallCta } from "@/shared/components/install-cta";
 import { useI18n } from "@/shared/lib/i18n";
 import { useShop } from "@/shared/lib/shop";
 import { UploadForm } from "./upload-form";
@@ -27,6 +28,7 @@ export function UploadPage({ after }: { after?: ReactNode }) {
           </Link>
         </header>
 
+        <InstallCta dismissible className="mb-4 lg:max-w-2xl" />
         <UploadForm />
         {after}
       </main>

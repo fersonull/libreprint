@@ -1,6 +1,7 @@
 "use client";
 
 import { Monitor, Moon, Sun } from "lucide-react";
+import { InstallCta } from "@/shared/components/install-cta";
 import { Navbar } from "@/shared/components/navbar";
 import { SegmentedToggle } from "@/shared/components/segmented-toggle";
 import { LANGUAGES, useI18n } from "@/shared/lib/i18n";
@@ -35,6 +36,8 @@ export function SettingsPage() {
             { value: "system", label: t("theme_system"), icon: Monitor },
           ]}
         />
+
+        <InstallCta className="mt-8" />
       </main>
     </div>
   );
