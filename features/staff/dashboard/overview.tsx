@@ -34,7 +34,7 @@ function Stat({
 }: {
   label: string;
   value: number;
-  hint: string;
+  hint?: string;
   dot: string;
 }) {
   return (
@@ -46,7 +46,7 @@ function Stat({
       <dd className="font-mono text-3xl font-semibold tracking-tight tabular-nums">
         {value}
       </dd>
-      <dd className="text-xs text-muted-foreground">{hint}</dd>
+      {hint && <dd className="text-xs text-muted-foreground">{hint}</dd>}
     </div>
   );
 }
@@ -109,7 +109,6 @@ export function Overview({ data }: { data: OverviewData }) {
         <Stat
           label="Printing now"
           value={data.printing}
-          hint="documents on the printer"
           dot="bg-paint"
         />
         <Stat
@@ -121,7 +120,6 @@ export function Overview({ data }: { data: OverviewData }) {
         <Stat
           label="Tickets today"
           value={data.tickets_today}
-          hint="submitted since midnight"
           dot="bg-muted-foreground"
         />
       </dl>
@@ -140,9 +138,6 @@ export function Overview({ data }: { data: OverviewData }) {
         <Card className="gap-0 pb-0">
           <CardHeader className="border-b [.border-b]:pb-4">
             <CardTitle>Up next</CardTitle>
-            <CardDescription>
-              Printing first, then the longest wait.
-            </CardDescription>
             <CardAction>
               <Button asChild variant="ghost" size="sm">
                 <Link href="/staff/dashboard/print-desk">
@@ -156,9 +151,6 @@ export function Overview({ data }: { data: OverviewData }) {
             <CardContent className="flex flex-col items-center gap-2 py-10 text-center">
               <EmptyTray className="h-20 w-auto" />
               <p className="text-sm font-medium">Nothing waiting</p>
-              <p className="text-xs text-muted-foreground">
-                New tickets show up here as soon as a customer submits.
-              </p>
             </CardContent>
           ) : (
             <ul className="divide-y">
@@ -183,9 +175,6 @@ export function Overview({ data }: { data: OverviewData }) {
         <Card className="gap-0 pb-0">
           <CardHeader className="border-b [.border-b]:pb-4">
             <CardTitle>Recently finished</CardTitle>
-            <CardDescription>
-              Ready for the customer to collect.
-            </CardDescription>
             <CardAction>
               <Button asChild variant="ghost" size="sm">
                 <Link href="/staff/dashboard/transactions?filter=done">

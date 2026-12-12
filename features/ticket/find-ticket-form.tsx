@@ -30,7 +30,6 @@ export function FindTicketForm() {
             <h2 id="find-ticket" className="text-[15px] font-semibold text-foreground">
               {t("find_ticket_title")}
             </h2>
-            <p className="max-w-[40ch] text-sm text-pretty text-muted-foreground">{t("find_ticket_body")}</p>
           </div>
         </div>
         <form

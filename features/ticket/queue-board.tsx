@@ -16,12 +16,9 @@ export function QueueBoard({ waiting, ready, paging }: { waiting: PublicQueueEnt
 
   return (
     <div className="flex flex-col gap-8">
-      <header className="flex flex-col gap-2">
-        <div className="flex items-center justify-between gap-3">
+      <header className="flex items-center justify-between gap-3">
           <h1 className="text-[22px] font-[650] tracking-[-0.02em] text-foreground">{t("queue_title")}</h1>
           <LiveRefresh />
-        </div>
-        <p className="max-w-[60ch] text-pretty text-muted-foreground">{t("queue_subtitle")}</p>
       </header>
 
       <section aria-labelledby="ready-heading">
