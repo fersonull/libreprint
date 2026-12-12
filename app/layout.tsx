@@ -11,6 +11,7 @@ export const metadata: Metadata = {
   title: "libreprint — Local Document Print Queue",
   description: "Upload documents, receive a paper claim ticket, and track print status in real-time.",
   applicationName: "libreprint",
+  appleWebApp: { capable: true, title: "libreprint" },
 };
 
 export const viewport: Viewport = {
@@ -27,6 +28,9 @@ export const viewport: Viewport = {
 /* Apply the saved theme before first paint so dark mode never flashes light. */
 const themeScript = `(function(){try{var t=localStorage.getItem("libreprint_theme");var d=t==="dark"||((!t||t==="system")&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.classList.toggle("dark",d)}catch(e){}})()`;
 
+/* The worker makes the site installable and shows an offline screen instead of the browser's error. */
+const workerScript = `if("serviceWorker" in navigator)addEventListener("load",function(){navigator.serviceWorker.register("/sw.js").catch(function(){})})`;
+
 export default function RootLayout({
   children,
 }: {
@@ -36,6 +40,7 @@ export default function RootLayout({
     <html lang="en" suppressHydrationWarning className={cn("antialiased font-sans", instrumentSans.variable)}>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        <script dangerouslySetInnerHTML={{ __html: workerScript }} />
       </head>
       <body className="min-h-screen">
         <ThemeProvider>
