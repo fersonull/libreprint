@@ -1,11 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, Palette, StickyNote } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { useI18n } from "@/shared/lib/i18n";
 import { cn } from "@/shared/lib/utils";
 import { Button } from "@/shared/components/ui/button";
-import { Badge } from "@/shared/components/ui/badge";
 import { Card } from "@/shared/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/shared/components/ui/table";
 import { StatusBadge, type PrintStatus } from "@/shared/components/status-badge";
@@ -14,7 +13,8 @@ import type { TicketSummary } from "../queries";
 import { LiveRefresh } from "@/shared/components/live-refresh";
 import { Pager } from "@/shared/components/pager";
 import { TicketFilters } from "../ticket-filters";
-import { clockTime, plural, timeAgo } from "../format";
+import { DocumentNames } from "../document-names";
+import { clockTime, timeAgo } from "../format";
 
 interface DeskProps {
   list: { rows: TicketSummary[]; total: number; page: number; pageCount: number; pageSize: number };
@@ -89,31 +89,10 @@ export function PrintDesk({ list, counts, filter, sort }: DeskProps) {
                     </TableCell>
                     <TableCell className="max-w-56">
                       <p className="truncate font-medium">{row.client_name}</p>
-                      <p className="truncate text-xs text-muted-foreground md:hidden">
-                        {plural(row.file_count, "doc")} · {plural(row.copies, "copy", "copies")}
-                      </p>
+                      <DocumentNames names={row.file_names} className="max-w-28 text-xs text-muted-foreground sm:max-w-56 md:hidden" />
                     </TableCell>
                     <TableCell className="hidden max-w-72 md:table-cell">
-                      <div className="flex items-center gap-1.5">
-                        <span className="text-sm">
-                          {plural(row.file_count, "doc")} · {plural(row.copies, "copy", "copies")}
-                        </span>
-                        {row.color_files > 0 && (
-                          <Badge variant="outline" className="gap-1">
-                            <Palette aria-hidden="true" />
-                            Color
-                          </Badge>
-                        )}
-                        {row.has_notes > 0 && (
-                          <Badge variant="outline" className="gap-1 text-paint-ink">
-                            <StickyNote aria-hidden="true" />
-                            Note
-                          </Badge>
-                        )}
-                      </div>
-                      <p className="truncate text-xs text-muted-foreground" title={row.file_names}>
-                        {row.file_names}
-                      </p>
+                      <DocumentNames names={row.file_names} className="max-w-60 text-sm xl:max-w-72" />
                     </TableCell>
                     <TableCell className="hidden whitespace-nowrap sm:table-cell">
                       <p className={cn("text-sm tabular-nums", waiting && "font-medium")}>

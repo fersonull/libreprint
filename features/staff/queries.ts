@@ -9,8 +9,6 @@ export interface TicketSummary extends Ticket {
   file_count: number;
   copies: number;
   done_count: number;
-  color_files: number;
-  has_notes: number;
   file_names: string;
   finished_at: number | null;
 }
@@ -26,9 +24,7 @@ const SUMMARY_SQL = `
       COUNT(f.id) AS file_count,
       COALESCE(SUM(f.copies), 0) AS copies,
       COALESCE(SUM(f.status = 'done'), 0) AS done_count,
-      COALESCE(SUM(f.color_mode = 'color'), 0) AS color_files,
-      COALESCE(SUM(f.notes IS NOT NULL AND f.notes <> ''), 0) AS has_notes,
-      COALESCE(GROUP_CONCAT(f.file_name, ', '), '') AS file_names,
+      COALESCE(GROUP_CONCAT(f.file_name, char(10)), '') AS file_names,
       MAX(f.printed_at) AS finished_at,
       CASE
         WHEN SUM(f.status = 'printing') > 0 THEN 'printing'

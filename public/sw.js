@@ -17,7 +17,8 @@ self.addEventListener("push", (event) => {
     self.registration.showNotification(data.title || "libreprint", {
       body: data.body || "",
       icon: "/apple-icon.png",
-      badge: "/apple-icon.png",
+      // Android draws the badge from transparency alone, so an opaque icon shows as a white square.
+      badge: "/badge.png",
       tag: data.tag,
       renotify: true,
       data: { url: onThisSite(data.url || "/") },

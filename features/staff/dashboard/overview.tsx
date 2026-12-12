@@ -17,6 +17,7 @@ import { EmptyTray } from "@/shared/components/illustrations";
 import type { getOverview, TicketSummary } from "../queries";
 import { LiveRefresh } from "@/shared/components/live-refresh";
 import { plural, timeAgo, when } from "../format";
+import { DocumentNames } from "../document-names";
 
 // recharts is ~150 KB gzipped; loading it after the page lets the first sign-in land without waiting for it.
 const DailyChart = dynamic(() => import("./daily-chart").then((m) => m.DailyChart), {
@@ -71,10 +72,7 @@ function TicketRow({
           <span className="block truncate text-sm font-medium">
             {ticket.client_name}
           </span>
-          <span className="block truncate text-xs text-muted-foreground">
-            {plural(ticket.file_count, "doc")} ·{" "}
-            {plural(ticket.copies, "copy", "copies")}
-          </span>
+          <DocumentNames names={ticket.file_names} className="text-xs text-muted-foreground" />
         </span>
         {meta}
       </Link>
