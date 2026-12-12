@@ -164,5 +164,11 @@
   "howto_picker_cancel": "Kanselahin",
   "shop_offline_title": "Hindi makontak ang shop",
   "shop_offline_body": "Baka sarado ito. Subukan ulit maya-maya.",
-  "shop_reload": "I-reload"
+  "shop_reload": "I-reload",
+  "settings_title": "Mga Setting",
+  "settings_language": "Wika",
+  "settings_theme": "Hitsura",
+  "theme_light": "Maliwanag",
+  "theme_dark": "Madilim",
+  "theme_system": "Auto"
 }

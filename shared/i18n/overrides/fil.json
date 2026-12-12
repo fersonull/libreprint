@@ -141,5 +141,11 @@
   "shop_checking": "Tinitingnan…",
   "shop_send": "Magpadala ng file",
   "shop_retry": "Tingnan ulit",
-  "shop_unreachable": "Hindi makontak ang shop. Baka sarado ito; subukan ulit maya-maya."
+  "shop_unreachable": "Hindi makontak ang shop. Baka sarado ito; subukan ulit maya-maya.",
+  "settings_title": "Mga Setting",
+  "settings_language": "Wika",
+  "settings_theme": "Hitsura",
+  "theme_light": "Maliwanag",
+  "theme_dark": "Madilim",
+  "theme_system": "Auto"
 }
