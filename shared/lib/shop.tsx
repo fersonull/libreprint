@@ -16,6 +16,8 @@ export type Shop = {
   queueHref: string;
   howToHref: string;
   settingsHref: string;
+  /** No shop is chosen (the public site's list), so there are no shop pages to link to. */
+  noShop?: boolean;
   /** Notification worker: the site needs one registration per shop, each with that shop's push key. */
   worker: { url: string; scope: string };
 };

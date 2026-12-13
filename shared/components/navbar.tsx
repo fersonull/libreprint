@@ -62,6 +62,7 @@ export function Navbar({ currentPath = "/upload", isStaff = false }: NavbarProps
         </Link>
 
         <nav className="flex items-center gap-1.5" aria-label="Main">
+          {!shop.noShop && (
           <div className="flex items-center gap-0.5 rounded-full bg-field p-1">
           <NavLink href={shop.uploadHref} active={currentPath === "/upload"}>
             <UploadCloud className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -88,6 +89,7 @@ export function Navbar({ currentPath = "/upload", isStaff = false }: NavbarProps
             </NavLink>
           )}
           </div>
+          )}
 
           <Link
             href={shop.settingsHref}

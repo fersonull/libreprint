@@ -1,8 +1,9 @@
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
 import { getDb } from "@/shared/server/db";
 import { generateTicketCode } from "../ticket-code";
 import { saveFile } from "@/shared/server/storage";
 import { emitStatusUpdate } from "@/shared/server/live-updates";
+import { notifyStaffNewTicket } from "@/shared/server/push";
 import { MAX_FILE_SIZE_BYTES, MAX_TOTAL_UPLOAD_BYTES, MAX_UPLOAD_REQUEST_BYTES } from "../limits";
 import { clientIp, isRateLimited } from "@/shared/server/rate-limit";
 import crypto from "crypto";
@@ -210,6 +211,9 @@ export async function POST(request: Request) {
         status: "queued",
       });
     }
+
+    // After the answer, so a slow push service never keeps the customer waiting.
+    after(() => notifyStaffNewTicket({ id: ticketId, code: ticketCode, name: clientName, files: savedFilesList.length }));
 
     return NextResponse.json({
       success: true,

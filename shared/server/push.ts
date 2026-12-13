@@ -29,6 +29,64 @@ function getKeys(): Keys {
   return keys;
 }
 
+const KEY = /^[A-Za-z0-9_-]{8,200}$/;
+
+/** A browser's PushSubscription, checked before it is stored: these come from the open internet. */
+export function readSubscription(body: unknown) {
+  const b = body as { subscription?: { endpoint?: unknown; keys?: { p256dh?: unknown; auth?: unknown } }; lang?: unknown };
+  const endpoint = b?.subscription?.endpoint;
+  const { p256dh, auth } = b?.subscription?.keys ?? {};
+  if (typeof endpoint !== "string" || endpoint.length > 1024 || !endpoint.startsWith("https://")) return null;
+  try {
+    new URL(endpoint);
+  } catch {
+    return null;
+  }
+  if (typeof p256dh !== "string" || !KEY.test(p256dh) || typeof auth !== "string" || !KEY.test(auth)) return null;
+  const lang = typeof b.lang === "string" && b.lang in MESSAGES ? b.lang : "en";
+  return { endpoint, p256dh, auth, lang };
+}
+
+type Sub = { endpoint: string; p256dh: string; auth: string; lang: string };
+type Note = { title: string; body: string; url: string; tag: string };
+
+/** Sends one notification; `forget` runs when the browser has dropped the subscription for good. */
+async function deliver(sub: Sub, note: Note, forget: () => void) {
+  try {
+    await sendNotification({ endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } }, JSON.stringify(note), { TTL: 60 * 60 * 6 });
+  } catch (err) {
+    if (err instanceof WebPushError && (err.statusCode === 404 || err.statusCode === 410)) forget();
+    else console.warn("Push notification failed:", err instanceof Error ? err.message : err);
+  }
+}
+
+function message(lang: string, key: string, values: Record<string, string>) {
+  return (MESSAGES[lang]?.[key] || MESSAGES.en[key]).replace(/\{(\w+)\}/g, (all, name) => values[name] ?? all);
+}
+
+/** Tells every staff device that asked about a new ticket. Never throws: the upload already succeeded. */
+export async function notifyStaffNewTicket(ticket: { id: string; code: string; name: string; files: number }) {
+  try {
+    const db = getDb();
+    const subs = db.prepare("SELECT endpoint, p256dh, auth, lang FROM staff_push_subscriptions").all() as Sub[];
+    if (subs.length === 0) return;
+
+    getKeys();
+    const values = { name: ticket.name, code: ticket.code, count: String(ticket.files) };
+    await Promise.all(
+      subs.map((sub) =>
+        deliver(
+          sub,
+          { title: message(sub.lang, "staff_new_title", values), body: message(sub.lang, "staff_new_body", values), url: `/staff/dashboard/${ticket.id}`, tag: ticket.id },
+          () => db.prepare("DELETE FROM staff_push_subscriptions WHERE endpoint = ?").run(sub.endpoint)
+        )
+      )
+    );
+  } catch (err) {
+    console.error("notifyStaffNewTicket failed:", err);
+  }
+}
+
 export function getVapidPublicKey() {
   return getKeys().publicKey;
 }
@@ -68,25 +126,10 @@ export async function notifyTicketProgress(ticketId: string, before: TicketProgr
 
     getKeys();
     await Promise.all(
-      subs.map(async (sub) => {
-        const text = (key: string) =>
-          (MESSAGES[sub.lang]?.[key] || MESSAGES.en[key]).replace("{code}", ticket.ticket_code);
-        const payload = JSON.stringify({
-          title: text(`notify_${event}_title`),
-          body: text(`notify_${event}_body`),
-          url: `/ticket/${ticket.id}`,
-          tag: ticket.id,
-        });
-        try {
-          await sendNotification({ endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } }, payload, { TTL: 60 * 60 * 6 });
-        } catch (err) {
-          // 404/410: the browser dropped this subscription for good.
-          if (err instanceof WebPushError && (err.statusCode === 404 || err.statusCode === 410)) {
-            db.prepare("DELETE FROM push_subscriptions WHERE endpoint = ? AND ticket_id = ?").run(sub.endpoint, ticketId);
-          } else {
-            console.warn("Push notification failed:", err instanceof Error ? err.message : err);
-          }
-        }
+      subs.map((sub) => {
+        const text = (key: string) => message(sub.lang, key, { code: ticket.ticket_code });
+        const note = { title: text(`notify_${event}_title`), body: text(`notify_${event}_body`), url: `/ticket/${ticket.id}`, tag: ticket.id };
+        return deliver(sub, note, () => db.prepare("DELETE FROM push_subscriptions WHERE endpoint = ? AND ticket_id = ?").run(sub.endpoint, ticketId));
       })
     );
   } catch (err) {
