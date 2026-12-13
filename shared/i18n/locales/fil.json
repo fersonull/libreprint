@@ -187,5 +187,6 @@
   "staff_alerts_blocked": "Naka-block ang abiso. Payagan ito sa settings ng browser.",
   "staff_alerts_unsupported": "Hindi kayang magpakita ng abiso ang browser na ito.",
   "staff_new_title": "Bagong order",
-  "staff_new_body": "{name} · {code} · files: {count}"
+  "staff_new_body": "{name} · {code} · files: {count}",
+  "push_blocked": "Hindi maabot ng browser ang push service nito. Sa Brave: Settings → Privacy and security → i-on ang “Use Google services for push messaging”, tapos i-restart ang Brave. Kung hindi, suriin ang internet."
 }
