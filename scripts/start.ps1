@@ -53,6 +53,33 @@
   $logs = Join-Path $dir "logs"
   New-Item -ItemType Directory -Force $logs | Out-Null
 
+  # A link that was cut off (restart, power cut, "libreprint stop") stays registered at zrok and
+  # keeps the name, and zrok then refuses to share it again. Only a link made by this computer,
+  # with no zrok running for the name here, is released.
+  function Clear-StaleLink {
+    $ErrorActionPreference = "Continue"
+    if (Get-CimInstance Win32_Process -Filter "Name LIKE 'zrok%'" -ErrorAction SilentlyContinue | Where-Object { $_.CommandLine -match "public:$name\b" }) { return }
+    # At sign-in the internet can take a while, so wait up to a minute for zrok to answer.
+    for ($try = 0; $try -lt 12; $try++) {
+      $json = (& $zrok list names --json 2>$null) -join ""
+      if ($LASTEXITCODE -eq 0) { break }
+      if ($try -eq 0) { Say "Waiting for the internet..." Yellow }
+      Start-Sleep -Seconds 5
+    }
+    try {
+      $token = foreach ($n in (ConvertFrom-Json $json)) { if ($n.name -eq $name -and $n.shareToken) { $n.shareToken } }
+      if (-not $token) { return }
+      $me = (Get-Content (Join-Path $env:USERPROFILE ".zrok2\environment.json") -Raw | ConvertFrom-Json).ziti_identity
+      $mine = (ConvertFrom-Json ((& $zrok list shares --share-token $token --env-zid $me --json 2>$null) -join "")).shares |
+        Where-Object { $_.shareToken -eq $token -and $_.envZId -eq $me }
+      if (-not $mine) { Say "Another computer is using the link name '$name'. Close libreprint there, or run: libreprint link" Red; return }
+      Say "Releasing the link left over from last time..."
+      & $zrok delete share $token 2>$null | Out-Null
+    } catch {
+      Say "Could not check for a leftover link." Yellow
+    }
+  }
+
   # --- Server ----------------------------------------------------------------
   $running = Get-NetTCPConnection -LocalPort $port -State Listen -ErrorAction SilentlyContinue
   if ($running) {
@@ -101,11 +128,20 @@
     if ($sharing) {
       Say "Public link already running." Green
     } else {
+      Clear-StaleLink
       Start-Process -FilePath "cmd.exe" -WindowStyle Hidden `
         -ArgumentList "/c", "title libreprint link :$port && `"$zrok`" share public localhost:$port --name-selection public:$name --headless > `"$logs\link.log`" 2>&1"
-      Say "Public link started." Green
+      # zrok gives up within seconds when it is refused; say so instead of claiming success.
+      Start-Sleep -Seconds 6
+      $alive = Get-CimInstance Win32_Process -Filter "Name='cmd.exe'" -ErrorAction SilentlyContinue |
+        Where-Object { $_.CommandLine -match "title libreprint link :$port\b" }
+      if ($alive) { Say "Public link started." Green }
+      else {
+        Say "The public link did not start. Customers can only use the shop Wi-Fi." Red
+        Get-Content "$logs\link.log" -Tail 3 -ErrorAction SilentlyContinue | ForEach-Object { Say $_ }
+      }
     }
-    $publicUrl = "https://$name.shares.zrok.io"
+    if ($sharing -or $alive) { $publicUrl = "https://$name.shares.zrok.io" }
   }
 
   # --- Done ------------------------------------------------------------------
