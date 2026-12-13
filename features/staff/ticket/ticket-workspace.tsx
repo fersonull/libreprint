@@ -1,11 +1,14 @@
 "use client";
 
 import { useEffect, useRef, useState, useSyncExternalStore, type Ref } from "react";
-import { CheckCheck, ExternalLink, Printer, StickyNote, XCircle } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { CheckCheck, ExternalLink, Pencil, Printer, StickyNote, Trash2, XCircle } from "lucide-react";
 import type { PrintFile, Ticket } from "@/shared/server/db";
 import { useI18n } from "@/shared/lib/i18n";
 import { cn } from "@/shared/lib/utils";
 import { Button } from "@/shared/components/ui/button";
+import { Input } from "@/shared/components/ui/input";
+import { EditSettings } from "./edit-settings";
 import { Card } from "@/shared/components/ui/card";
 import { Alert, AlertDescription, AlertTitle } from "@/shared/components/ui/alert";
 import { Spinner } from "@/shared/components/ui/spinner";
@@ -34,7 +37,10 @@ export function TicketWorkspace({ ticket, initialFiles }: { ticket: Ticket; init
   );
   const [busyId, setBusyId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [cancelId, setCancelId] = useState<string | null>(null);
+  const [confirm, setConfirm] = useState<{ kind: "cancel" | "file"; id: string } | { kind: "order" } | null>(null);
+  const [name, setName] = useState(ticket.client_name);
+  const [draft, setDraft] = useState<string | null>(null);
+  const router = useRouter();
   const panelRef = useRef<HTMLDivElement>(null);
 
   // Live: another staff member or tab can change this ticket. The stream sends each status change;
@@ -42,19 +48,25 @@ export function TicketWorkspace({ ticket, initialFiles }: { ticket: Ticket; init
   useEffect(() => {
     const reload = async () => {
       const res = await fetch(`/api/tickets/${ticket.id}`).catch(() => null);
-      if (res?.ok) setFiles(((await res.json()) as { files: PrintFile[] }).files);
+      // Deleted by someone else.
+      if (res?.status === 404) return router.push("/staff/dashboard/print-desk");
+      if (!res?.ok) return;
+      const body = (await res.json()) as { ticket: Ticket; files: PrintFile[] };
+      setName(body.ticket.client_name);
+      setFiles(body.files);
     };
     const es = new EventSource(`/api/tickets/${ticket.id}/stream`);
     es.onopen = () => void reload();
     es.onmessage = (event) => {
       const data = JSON.parse(event.data);
+      if (data.changed) return void reload();
       if (data.type !== "status-update") return;
       setFiles((prev) =>
         prev.map((f) => (f.id === data.fileId ? { ...f, status: data.status, printed_at: data.printedAt ?? f.printed_at } : f))
       );
     };
     return () => es.close();
-  }, [ticket.id]);
+  }, [ticket.id, router]);
 
   // Below lg the panel sits under the list, so bring it into view or the tap looks like it did nothing.
   const selectFile = (id: string) => {
@@ -89,6 +101,38 @@ export function TicketWorkspace({ ticket, initialFiles }: { ticket: Ticket; init
     }
   };
 
+  /** Sends a change to the shop; answers with what went wrong, or null. */
+  const change = async (url: string, method: "PATCH" | "DELETE", body?: object) => {
+    const res = await fetch(url, { method, headers: { "Content-Type": "application/json" }, body: body && JSON.stringify(body) }).catch(() => null);
+    const answer = res && ((await res.json().catch(() => null)) as { error?: string; file?: PrintFile; clientName?: string; ticketRemoved?: boolean } | null);
+    return { answer, problem: res?.ok ? null : (answer?.error ?? "That didn't work. Check the connection and try again.") };
+  };
+
+  const saveName = async () => {
+    const { answer, problem } = await change(`/api/staff/tickets/${ticket.id}`, "PATCH", { clientName: draft });
+    setError(problem);
+    if (problem || !answer?.clientName) return;
+    setName(answer.clientName);
+    setDraft(null);
+  };
+
+  const saveSettings = async (fileId: string, changes: object) => {
+    const { answer, problem } = await change(`/api/staff/files/${fileId}`, "PATCH", changes);
+    if (answer?.file) setFiles((prev) => prev.map((f) => (f.id === fileId ? answer.file! : f)));
+    return problem;
+  };
+
+  const remove = async (url: string, fileId?: string) => {
+    setError(null);
+    const { answer, problem } = await change(url, "DELETE");
+    if (problem) return setError(problem);
+    if (!fileId || answer?.ticketRemoved) {
+      router.push("/staff/dashboard/print-desk");
+      return router.refresh();
+    }
+    setFiles((prev) => prev.filter((f) => f.id !== fileId));
+  };
+
   const openAndPrint = (file: PrintFile) => {
     if (!openTab(fileUrl(file))) return setError("The browser blocked the new tab. Allow pop-ups for this site and try again.");
     if (file.status === "queued") void setStatus(file.id, "printing");
@@ -116,13 +160,38 @@ export function TicketWorkspace({ ticket, initialFiles }: { ticket: Ticket; init
             {allDone && <StatusBadge status="done" />}
           </div>
           <p className="text-sm text-pretty break-words text-muted-foreground">
-            <span className="font-medium text-foreground">{ticket.client_name}</span>
+            <span className="font-medium text-foreground">{name}</span>
             {" · "}submitted {clockTime(ticket.created_at)} ({timeAgo(ticket.created_at)} ago)
             {" · "}
             {plural(printable.length, "document")}, {plural(totalCopies, "copy", "copies")}
           </p>
+          {draft !== null && (
+            <form
+              className="flex max-w-md flex-wrap items-center gap-2"
+              onSubmit={(event) => {
+                event.preventDefault();
+                void saveName();
+              }}
+            >
+              <Input aria-label="Customer name" autoFocus required maxLength={100} value={draft} onChange={(e) => setDraft(e.target.value)} className="min-w-40 flex-1" />
+              <Button type="submit" className={TAP}>
+                Save
+              </Button>
+              <Button type="button" variant="ghost" className={TAP} onClick={() => setDraft(null)}>
+                Cancel
+              </Button>
+            </form>
+          )}
         </div>
-        <div className="flex shrink-0 gap-2">
+        <div className="flex shrink-0 flex-wrap gap-2">
+          <Button variant="ghost" className={TAP} onClick={() => setDraft(name)}>
+            <Pencil data-icon="inline-start" aria-hidden="true" />
+            Edit name
+          </Button>
+          <Button variant="ghost" className={cn(TAP, "text-muted-foreground hover:text-destructive")} onClick={() => setConfirm({ kind: "order" })}>
+            <Trash2 data-icon="inline-start" aria-hidden="true" />
+            Delete order
+          </Button>
           {printable.length > 1 && (
             <Button variant="outline" className={TAP} onClick={openAll}>
               <ExternalLink data-icon="inline-start" aria-hidden="true" />
@@ -198,28 +267,41 @@ export function TicketWorkspace({ ticket, initialFiles }: { ticket: Ticket; init
 
         {selected && (
           <DocumentPanel
+            key={selected.id}
             ref={panelRef}
             file={selected}
             busy={busyId === selected.id}
             onPrint={() => openAndPrint(selected)}
             onStatus={(s) => setStatus(selected.id, s)}
-            onCancel={() => setCancelId(selected.id)}
+            onCancel={() => setConfirm({ kind: "cancel", id: selected.id })}
+            onSave={(changes) => saveSettings(selected.id, changes)}
+            onDelete={() => setConfirm({ kind: "file", id: selected.id })}
           />
         )}
       </div>
 
       <ConfirmDialog
-        isOpen={cancelId !== null}
-        title={t("confirm_cancel_title")}
-        message={t("confirm_cancel_msg")}
-        confirmLabel={t("confirm_cancel_action")}
+        isOpen={confirm !== null}
+        title={confirm?.kind === "order" ? "Delete this order?" : confirm?.kind === "file" ? "Delete this document?" : t("confirm_cancel_title")}
+        message={
+          confirm?.kind === "order"
+            ? `${ticket.ticket_code} and its documents are removed for good.`
+            : confirm?.kind === "file"
+              ? files.length === 1
+                ? "It is the only document, so the whole order is removed for good."
+                : "The file is removed from this computer for good."
+              : t("confirm_cancel_msg")
+        }
+        confirmLabel={confirm && confirm.kind !== "cancel" ? "Delete" : t("confirm_cancel_action")}
         cancelLabel={t("keep_btn")}
         onConfirm={async () => {
-          const id = cancelId;
-          setCancelId(null);
-          if (id) await setStatus(id, "cancelled");
+          const what = confirm;
+          setConfirm(null);
+          if (what?.kind === "cancel") await setStatus(what.id, "cancelled");
+          else if (what?.kind === "file") await remove(`/api/staff/files/${what.id}`, what.id);
+          else if (what) await remove(`/api/staff/tickets/${ticket.id}`);
         }}
-        onCancel={() => setCancelId(null)}
+        onCancel={() => setConfirm(null)}
       />
     </div>
   );
@@ -247,6 +329,8 @@ function DocumentPanel({
   onPrint,
   onStatus,
   onCancel,
+  onSave,
+  onDelete,
 }: {
   ref: Ref<HTMLDivElement>;
   file: PrintFile;
@@ -254,8 +338,11 @@ function DocumentPanel({
   onPrint: () => void;
   onStatus: (s: PrintStatus) => void;
   onCancel: () => void;
+  onSave: (changes: object) => Promise<string | null>;
+  onDelete: () => void;
 }) {
   const { t } = useI18n();
+  const [editing, setEditing] = useState(false);
   const url = fileUrl(file);
   const name = file.file_name.toLowerCase();
   const isPdf = file.file_type === "application/pdf" || name.endsWith(".pdf");
@@ -282,6 +369,14 @@ function DocumentPanel({
         </div>
         <div className="flex shrink-0 flex-wrap items-center gap-2">
           {busy && <Spinner className="size-4 text-muted-foreground" />}
+          <Button variant="ghost" onClick={onDelete} disabled={busy} className={cn(TAP, "text-muted-foreground hover:text-destructive")}>
+            <Trash2 data-icon="inline-start" aria-hidden="true" />
+            Delete
+          </Button>
+          <Button variant="ghost" onClick={() => setEditing(true)} disabled={editing} className={cn(TAP, "text-muted-foreground")}>
+            <Pencil data-icon="inline-start" aria-hidden="true" />
+            Edit settings
+          </Button>
           {active && (
             <Button variant="ghost" onClick={onCancel} disabled={busy} className={cn(TAP, "text-muted-foreground hover:text-destructive")}>
               <XCircle data-icon="inline-start" aria-hidden="true" />
@@ -315,14 +410,18 @@ function DocumentPanel({
         </div>
       </div>
 
-      <dl className="grid grid-cols-2 gap-x-6 gap-y-3 border-b p-4 sm:grid-cols-3 sm:p-5 xl:grid-cols-6">
-        {specs.map(([label, value]) => (
-          <div key={label} className="flex flex-col gap-0.5">
-            <dt className="text-xs text-muted-foreground">{label}</dt>
-            <dd className="text-sm font-medium">{value}</dd>
-          </div>
-        ))}
-      </dl>
+      {editing ? (
+        <EditSettings file={file} onSave={onSave} onClose={() => setEditing(false)} />
+      ) : (
+        <dl className="grid grid-cols-2 gap-x-6 gap-y-3 border-b p-4 sm:grid-cols-3 sm:p-5 xl:grid-cols-6">
+          {specs.map(([label, value]) => (
+            <div key={label} className="flex flex-col gap-0.5">
+              <dt className="text-xs text-muted-foreground">{label}</dt>
+              <dd className="text-sm font-medium">{value}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
 
       {file.notes && (
         <div className="border-b p-4 sm:p-5">

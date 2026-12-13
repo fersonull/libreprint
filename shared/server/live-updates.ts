@@ -5,6 +5,8 @@ export interface StatusUpdatePayload {
   fileId: string;
   status: "queued" | "printing" | "done" | "cancelled";
   printedAt?: number | null;
+  /** Something other than a status changed (or the ticket is gone): read it again. */
+  changed?: boolean;
 }
 
 const GLOBAL_EMITTER_KEY = Symbol.for("printqueue.emitter");
