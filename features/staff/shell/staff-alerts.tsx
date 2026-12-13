@@ -85,7 +85,8 @@ export function StaffAlerts({ vapidPublicKey }: { vapidPublicKey: string }) {
       setNote(t("staff_alerts_done"));
     } catch (err) {
       console.error(err);
-      setNote(t("staff_alerts_failed"));
+      // AbortError is the browser failing to reach its push service; Brave has it off by default.
+      setNote(t((err as Error).name === "AbortError" ? "push_blocked" : "staff_alerts_failed"));
     } finally {
       setBusy(false);
     }

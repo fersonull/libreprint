@@ -37,7 +37,7 @@ export function NotifyMe({ ticketId, vapidPublicKey }: { ticketId: string; vapid
   const [on, setOn] = useState<boolean | null>(null);
   const [busy, setBusy] = useState(false);
   const [denied, setDenied] = useState(false);
-  const [failed, setFailed] = useState(false);
+  const [failed, setFailed] = useState<"" | "notify_failed" | "push_blocked">("");
 
   useEffect(() => {
     if (env !== "ready") return;
@@ -53,7 +53,7 @@ export function NotifyMe({ ticketId, vapidPublicKey }: { ticketId: string; vapid
   const turnOn = async () => {
     primeAlertSound();
     setBusy(true);
-    setFailed(false);
+    setFailed("");
     try {
       const permission = await Notification.requestPermission();
       if (permission !== "granted") {
@@ -71,7 +71,8 @@ export function NotifyMe({ ticketId, vapidPublicKey }: { ticketId: string; vapid
       setOn(true);
     } catch (err) {
       console.error(err);
-      setFailed(true);
+      // AbortError is the browser failing to reach its push service; Brave has it off by default.
+      setFailed((err as Error).name === "AbortError" ? "push_blocked" : "notify_failed");
     } finally {
       setBusy(false);
     }
@@ -130,7 +131,7 @@ export function NotifyMe({ ticketId, vapidPublicKey }: { ticketId: string; vapid
         {t("notify_button")}
       </Button>
       <p className="text-[13px] text-muted-foreground" role={failed ? "alert" : undefined}>
-        {failed ? t("notify_failed") : t("notify_explainer")}
+        {t(failed || "notify_explainer")}
       </p>
     </div>
   );

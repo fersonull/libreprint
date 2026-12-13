@@ -187,5 +187,6 @@
   "staff_alerts_blocked": "Notifications are blocked. Allow them in the browser's settings.",
   "staff_alerts_unsupported": "This browser can't show notifications.",
   "staff_new_title": "New print order",
-  "staff_new_body": "{name} · {code} · files: {count}"
+  "staff_new_body": "{name} · {code} · files: {count}",
+  "push_blocked": "The browser couldn't reach its push service. In Brave: Settings → Privacy and security → turn on “Use Google services for push messaging”, then restart Brave. Otherwise, check the internet."
 }
