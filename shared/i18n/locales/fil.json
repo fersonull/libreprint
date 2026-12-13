@@ -177,5 +177,15 @@
   "install_button": "I-install",
   "install_dismiss": "Huwag muna",
   "shop_all": "Lahat ng shop",
-  "shop_last": "Huling ginamit"
+  "shop_last": "Huling ginamit",
+  "staff_alerts": "Abiso",
+  "staff_alerts_on": "Naka-on ang abiso",
+  "staff_alerts_done": "Aabisuhan na ang device na ito sa bawat bagong order.",
+  "staff_alerts_failed": "Hindi nabago ang abiso. Suriin ang internet at subukan muli.",
+  "staff_alerts_https": "Kailangan ng ligtas na address: http://localhost sa PC ng shop, o ang https:// link ng shop sa phone.",
+  "staff_alerts_ios": "Sa iPhone: Share, tapos Add to Home Screen, at doon i-on ang abiso.",
+  "staff_alerts_blocked": "Naka-block ang abiso. Payagan ito sa settings ng browser.",
+  "staff_alerts_unsupported": "Hindi kayang magpakita ng abiso ang browser na ito.",
+  "staff_new_title": "Bagong order",
+  "staff_new_body": "{name} · {code} · files: {count}"
 }

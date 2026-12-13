@@ -3,7 +3,7 @@
 import { Suspense, useCallback, useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { UploadSkeleton } from "@/shared/components/skeletons";
-import { ShopProvider, shopFetch, type Shop } from "@/shared/lib/shop";
+import { OWN_SHOP, ShopProvider, shopFetch, type Shop } from "@/shared/lib/shop";
 import { SHOPS } from "./shops";
 
 const toShop = ({ id, url }: (typeof SHOPS)[number]): Shop => ({
@@ -71,13 +71,15 @@ export function ForShop({ children }: { children: (shop: Shop) => ReactNode }) {
   );
 }
 
+const NO_SHOP: Shop = { ...OWN_SHOP, uploadHref: "/", noShop: true };
+
 function KeepShop({ children }: { children: ReactNode }) {
   const id = useSearchParams().get("shop");
   const found = ALL_SHOPS.find((s) => s.id === id);
-  return found ? <ShopProvider value={found.shop}>{children}</ShopProvider> : children;
+  return <ShopProvider value={found?.shop ?? NO_SHOP}>{children}</ShopProvider>;
 }
 
-/** For pages that need no shop: links stay on the shop named in ?shop=, and nobody is sent away without one. */
+/** For pages that need no shop: links stay on the shop named in ?shop=, and nobody is sent away without one. Without one there are no page links. */
 export function ForAnyShop({ children }: { children: ReactNode }) {
   return (
     <Suspense>

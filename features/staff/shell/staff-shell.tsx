@@ -11,6 +11,7 @@ import { ThemeToggle, LanguageToggle } from "@/shared/components/controls";
 import { Button } from "@/shared/components/ui/button";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/shared/components/ui/tooltip";
 import { useSidebarStore } from "./sidebar-store";
+import { StaffAlerts, stopStaffAlerts } from "./staff-alerts";
 
 const NAV: { title: string; href: string; icon: typeof Printer; exact?: boolean }[] = [
   { title: "Overview", href: "/staff/dashboard", icon: LayoutDashboard, exact: true },
@@ -55,7 +56,7 @@ function Crumb({ pathname }: { pathname: string }) {
   );
 }
 
-export function StaffShell({ children }: { children: ReactNode }) {
+export function StaffShell({ children, vapidPublicKey }: { children: ReactNode; vapidPublicKey: string }) {
   const pathname = usePathname();
   const router = useRouter();
   const { t } = useI18n();
@@ -66,6 +67,8 @@ export function StaffShell({ children }: { children: ReactNode }) {
   const closeMobile = useSidebarStore((s) => s.closeMobile);
 
   const signOut = async () => {
+    // While still signed in, so a signed-out device stops hearing about customers.
+    await stopStaffAlerts().catch(console.error);
     await fetch("/api/staff/auth", { method: "DELETE" });
     router.push("/staff/login");
     router.refresh();
@@ -159,9 +162,12 @@ export function StaffShell({ children }: { children: ReactNode }) {
               </Button>
               <Crumb pathname={pathname} />
             </div>
-            <div className="flex items-center gap-1 md:hidden">
-              <LanguageToggle />
-              <ThemeToggle />
+            <div className="flex items-center gap-1">
+              <StaffAlerts vapidPublicKey={vapidPublicKey} />
+              <div className="flex items-center gap-1 md:hidden">
+                <LanguageToggle />
+                <ThemeToggle />
+              </div>
             </div>
           </header>
           <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-8 sm:py-8">{children}</main>

@@ -163,6 +163,15 @@ function initSchema(db: DatabaseAdapter) {
       PRIMARY KEY (endpoint, ticket_id),
       FOREIGN KEY (ticket_id) REFERENCES tickets(id) ON DELETE CASCADE
     );
+
+    -- Staff browsers asking to be told about every new ticket.
+    CREATE TABLE IF NOT EXISTS staff_push_subscriptions (
+      endpoint TEXT PRIMARY KEY,
+      p256dh TEXT NOT NULL,
+      auth TEXT NOT NULL,
+      lang TEXT NOT NULL DEFAULT 'en',
+      created_at INTEGER NOT NULL
+    );
   `);
 
   // Safe incremental migration in case table was created with earlier schema

@@ -2,27 +2,9 @@ import { NextResponse } from "next/server";
 import { getDb } from "@/shared/server/db";
 import { UUID } from "@/shared/server/tickets";
 import { clientIp, isRateLimited } from "@/shared/server/rate-limit";
-import { MESSAGES } from "@/shared/i18n/messages";
+import { readSubscription } from "@/shared/server/push";
 
 type Params = { params: Promise<{ id: string }> };
-
-const KEY = /^[A-Za-z0-9_-]{8,200}$/;
-
-/** A browser's PushSubscription, checked before it is stored: these come from the open internet. */
-function readSubscription(body: unknown) {
-  const b = body as { subscription?: { endpoint?: unknown; keys?: { p256dh?: unknown; auth?: unknown } }; lang?: unknown };
-  const endpoint = b?.subscription?.endpoint;
-  const { p256dh, auth } = b?.subscription?.keys ?? {};
-  if (typeof endpoint !== "string" || endpoint.length > 1024 || !endpoint.startsWith("https://")) return null;
-  try {
-    new URL(endpoint);
-  } catch {
-    return null;
-  }
-  if (typeof p256dh !== "string" || !KEY.test(p256dh) || typeof auth !== "string" || !KEY.test(auth)) return null;
-  const lang = typeof b.lang === "string" && b.lang in MESSAGES ? b.lang : "en";
-  return { endpoint, p256dh, auth, lang };
-}
 
 async function guard(request: Request, id: string) {
   if (isRateLimited(`push:${clientIp(request.headers)}`, 30, 10 * 60_000)) {
