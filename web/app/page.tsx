@@ -6,6 +6,7 @@ import { LibrePrintLogo } from "@/shared/components/logo";
 import { Button } from "@/shared/components/ui/button";
 import { Skeleton } from "@/shared/components/ui/skeleton";
 import { useI18n } from "@/shared/lib/i18n";
+import { PullToRefresh } from "../pull-to-refresh";
 import { ALL_SHOPS, useLastShop, useOnline } from "../shop";
 
 function ShopRow({ name, area, shop, lastUsed }: (typeof ALL_SHOPS)[number] & { lastUsed: boolean }) {
@@ -48,6 +49,7 @@ export default function Page() {
 
   return (
     <div className="mx-auto min-h-dvh w-full max-w-2xl px-4 pb-12 text-foreground sm:px-6">
+      <PullToRefresh />
       <header className="flex h-16 items-center justify-between">
         <LibrePrintLogo size={26} />
         <Button asChild variant="ghost" size="icon" className="size-10">
