@@ -11,6 +11,7 @@ import type { TicketSummary } from "../queries";
 import { Pager } from "@/shared/components/pager";
 import { TicketFilters } from "../ticket-filters";
 import { dateTime } from "../format";
+import { CleanupDialog } from "./cleanup-dialog";
 
 export function TransactionsTable({
   list,
@@ -60,6 +61,7 @@ export function TransactionsTable({
             Export CSV
           </a>
         </Button>
+        <CleanupDialog />
       </TicketFilters>
 
       <Card className="gap-0 py-0">

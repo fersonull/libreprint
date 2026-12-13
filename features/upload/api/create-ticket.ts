@@ -2,6 +2,7 @@ import { after, NextResponse } from "next/server";
 import { getDb } from "@/shared/server/db";
 import { generateTicketCode } from "../ticket-code";
 import { saveFile } from "@/shared/server/storage";
+import { printOptionsError, type FileOptions } from "@/shared/server/print-options";
 import { emitStatusUpdate } from "@/shared/server/live-updates";
 import { notifyStaffNewTicket } from "@/shared/server/push";
 import { MAX_FILE_SIZE_BYTES, MAX_TOTAL_UPLOAD_BYTES, MAX_UPLOAD_REQUEST_BYTES } from "../limits";
@@ -9,16 +10,6 @@ import { clientIp, isRateLimited } from "@/shared/server/rate-limit";
 import crypto from "crypto";
 
 const ALLOWED_EXTENSIONS = new Set([".pdf", ".docx", ".doc", ".png", ".jpg", ".jpeg"]);
-type FileOptions = {
-  copies?: number;
-  colorMode?: "bw" | "color";
-  paperSize?: "Short (Letter)" | "A4" | "Long (Legal)" | "A3";
-  orientation?: "portrait" | "landscape";
-  doubleSided?: boolean;
-  pages?: string;
-  notes?: string;
-};
-
 async function readLimitedFormData(request: Request): Promise<FormData | null> {
   const reader = request.body?.getReader();
   if (!reader) return new FormData();
@@ -126,21 +117,10 @@ export async function POST(request: Request) {
         return NextResponse.json({ error: "Combined files exceed the 100 MB upload limit." }, { status: 413 });
       }
 
-      const option = fileOptions[index];
-      if (
-        (option.copies !== undefined && (typeof option.copies !== "number" || !Number.isInteger(option.copies) || option.copies < 1 || option.copies > 50)) ||
-        (option.colorMode !== undefined && option.colorMode !== "bw" && option.colorMode !== "color") ||
-        (option.paperSize !== undefined && !["Short (Letter)", "A4", "Long (Legal)", "A3"].includes(option.paperSize)) ||
-        (option.orientation !== undefined && option.orientation !== "portrait" && option.orientation !== "landscape") ||
-        (option.doubleSided !== undefined && typeof option.doubleSided !== "boolean") ||
-        (option.pages !== undefined && typeof option.pages !== "string") ||
-        (option.notes !== undefined && (typeof option.notes !== "string" || option.notes.length > 120))
-      ) {
-        return NextResponse.json({ error: `Invalid print settings for "${file.name}".` }, { status: 400 });
-      }
-      const pages = option.pages?.trim() || "All";
-      if (pages.toLowerCase() !== "all" && !/^\d+(?:\s*[-,]\s*\d+)*$/.test(pages)) {
-        return NextResponse.json({ error: `Invalid page selection for "${file.name}".` }, { status: 400 });
+      const wrong = printOptionsError(fileOptions[index]);
+      if (wrong) {
+        const what = wrong === "pages" ? "page selection" : "print settings";
+        return NextResponse.json({ error: `Invalid ${what} for "${file.name}".` }, { status: 400 });
       }
     }
 

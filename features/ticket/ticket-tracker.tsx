@@ -34,6 +34,8 @@ export function TicketTracker({ initialTicket, initialFiles, vapidPublicKey }: T
     try {
       setIsRefreshing(true);
       const res = await shopFetch(shop, `/api/tickets/${ticket.id}`);
+      // The shop deleted the order: a fresh load says so.
+      if (res.status === 404) return location.reload();
       if (res.ok) {
         const data = await res.json();
         if (data.files) {
@@ -64,6 +66,7 @@ export function TicketTracker({ initialTicket, initialFiles, vapidPublicKey }: T
         try {
           const data = JSON.parse(event.data);
 
+          if (data.changed) return void refreshData();
           if (data.type === "status-update") {
             setFiles((prevFiles) =>
               prevFiles.map((f) =>
