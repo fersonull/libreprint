@@ -22,9 +22,12 @@ export const ALL_SHOPS = SHOPS.map((entry) => ({ ...entry, shop: toShop(entry) }
 
 const LAST_SHOP = "libreprint:last-shop";
 
-/** The shop this device last reached, so the list can put it first. Storage can be blocked; then none is. */
+/**
+ * The shop this device last reached, so the list can put it first: undefined until the page is
+ * running, null if there is none or storage is blocked.
+ */
 export function useLastShop() {
-  return useSyncExternalStore(
+  return useSyncExternalStore<string | null | undefined>(
     () => () => {},
     () => {
       try {
@@ -33,7 +36,7 @@ export function useLastShop() {
         return null;
       }
     },
-    () => null
+    () => undefined
   );
 }
 
@@ -88,8 +91,40 @@ export function ForAnyShop({ children }: { children: ReactNode }) {
   );
 }
 
-/** Whether the shop's app answers right now; null while checking. `recheck` asks again. */
-export function useOnline(shop: Shop) {
+// Not a WebSocket: the list is a static file, and zrok's warning page answers any browser WebSocket to
+// a shop, because the handshake cannot carry the header that skips it. So the page asks again.
+function useWhileVisible(tick: () => void, ms: number) {
+  useEffect(() => {
+    const run = () => {
+      if (document.visibilityState === "visible") tick();
+    };
+    const id = setInterval(run, ms);
+    document.addEventListener("visibilitychange", run);
+    return () => {
+      clearInterval(id);
+      document.removeEventListener("visibilitychange", run);
+    };
+  }, [tick, ms]);
+}
+
+/** Reloads when a newer shop list has been deployed. Only for a page with nothing typed into it. */
+export function useNewShops() {
+  const check = useCallback(() => {
+    fetch("/shops.json", { cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((list) => {
+        if (list && JSON.stringify(list) !== JSON.stringify(SHOPS)) location.reload();
+      })
+      .catch(() => {});
+  }, []);
+  useWhileVisible(check, 30_000);
+}
+
+/**
+ * Whether the shop's app answers right now; null while checking. `recheck` asks again. `live` keeps
+ * asking; leave it off where the answer would swap out a form being filled in.
+ */
+export function useOnline(shop: Shop, live = false) {
   const [online, setOnline] = useState<boolean | null>(null);
   const [round, setRound] = useState(0);
 
@@ -104,6 +139,12 @@ export function useOnline(shop: Shop) {
       alive = false;
     };
   }, [shop, round]);
+
+  // The last answer stays on screen while the next one is on its way.
+  const poll = useCallback(() => {
+    if (live) setRound((n) => n + 1);
+  }, [live]);
+  useWhileVisible(poll, 10_000);
 
   const recheck = useCallback(() => {
     setOnline(null);

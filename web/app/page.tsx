@@ -7,37 +7,51 @@ import { Button } from "@/shared/components/ui/button";
 import { Skeleton } from "@/shared/components/ui/skeleton";
 import { useI18n } from "@/shared/lib/i18n";
 import { PullToRefresh } from "../pull-to-refresh";
-import { ALL_SHOPS, useLastShop, useOnline } from "../shop";
+import { ALL_SHOPS, useLastShop, useNewShops, useOnline } from "../shop";
 
-function ShopRow({ name, area, shop, lastUsed }: (typeof ALL_SHOPS)[number] & { lastUsed: boolean }) {
+function ShopRow({ name, area, shop, lastUsed, ready }: (typeof ALL_SHOPS)[number] & { lastUsed: boolean; ready: boolean }) {
   const { t } = useI18n();
-  const { online, recheck } = useOnline(shop);
+  const { online, recheck } = useOnline(shop, true);
 
   return (
-    <li className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-card px-5 py-4">
-      <div className="min-w-0">
+    // Hidden until the device's last shop is known, so the rows are not seen changing places.
+    <li className={`flex flex-wrap items-center gap-3 rounded-xl bg-card px-5 py-4 ${ready ? "" : "animate-pulse *:invisible motion-reduce:animate-none"}`}>
+      {/* A fixed basis, so the text never decides whether the button drops to its own line. */}
+      <div className="min-w-0 flex-1 basis-28">
         <h2 className="text-[15px] font-semibold break-words text-foreground">{name}</h2>
-        {area && <p className="text-[13px] text-muted-foreground">{area}</p>}
+        {/* Beside the area, not the status, whose width changes while the shop is being checked. */}
+        {(area || lastUsed) && <p className="text-[13px] text-muted-foreground">{[area, lastUsed && t("shop_last")].filter(Boolean).join(" · ")}</p>}
         <p className="mt-1.5 flex items-center gap-1.5 text-[13px] text-muted-foreground" role="status">
           <span className={`size-2.5 rounded-full ${online ? "bg-paint" : "border-2 border-muted-foreground"}`} aria-hidden="true" />
           {t(online === null ? "shop_checking" : online ? "shop_online" : "shop_offline")}
-          {lastUsed && <span>· {t("shop_last")}</span>}
         </p>
       </div>
-      {online === null && <Skeleton className="h-11 w-36 rounded-full" />}
-      {online && (
-        <Button asChild className="h-11">
-          <Link href={shop.uploadHref} aria-label={`${t("shop_send")}: ${name}`}>
+      {/* As wide as the longer of the two buttons in any state, so the answer arriving moves nothing. */}
+      <div className="grid shrink-0 *:col-start-1 *:row-start-1">
+        <Button asChild className="invisible h-11">
+          <span aria-hidden="true">
             {t("shop_send")}
-            <ArrowRight data-icon="inline-end" aria-hidden="true" />
-          </Link>
+            <ArrowRight data-icon="inline-end" />
+          </span>
         </Button>
-      )}
-      {online === false && (
-        <Button variant="outline" className="h-11" onClick={recheck}>
-          {t("shop_retry")}
+        <Button asChild className="invisible h-11">
+          <span aria-hidden="true">{t("shop_retry")}</span>
         </Button>
-      )}
+        {online === null && <Skeleton className="h-11 rounded-full" />}
+        {online && (
+          <Button asChild className="h-11 w-full">
+            <Link href={shop.uploadHref} aria-label={`${t("shop_send")}: ${name}`}>
+              {t("shop_send")}
+              <ArrowRight data-icon="inline-end" aria-hidden="true" />
+            </Link>
+          </Button>
+        )}
+        {online === false && (
+          <Button variant="outline" className="h-11 w-full" onClick={recheck}>
+            {t("shop_retry")}
+          </Button>
+        )}
+      </div>
     </li>
   );
 }
@@ -45,6 +59,7 @@ function ShopRow({ name, area, shop, lastUsed }: (typeof ALL_SHOPS)[number] & { 
 export default function Page() {
   const { t } = useI18n();
   const last = useLastShop();
+  useNewShops();
   const shops = [...ALL_SHOPS].sort((a, b) => Number(b.id === last) - Number(a.id === last));
 
   return (
@@ -62,7 +77,7 @@ export default function Page() {
         <h1 className="mb-6 text-[22px] font-[650] tracking-[-0.02em]">{t("shop_choose")}</h1>
         <ul className="flex flex-col gap-3">
           {shops.map((entry) => (
-            <ShopRow key={entry.id} {...entry} lastUsed={entry.id === last} />
+            <ShopRow key={entry.id} {...entry} lastUsed={entry.id === last} ready={last !== undefined} />
           ))}
         </ul>
       </main>
