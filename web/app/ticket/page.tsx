@@ -47,7 +47,7 @@ function TicketView({ shop }: { shop: Shop }) {
   const code = useSearchParams().get("code") ?? "";
 
   return (
-    <div className="flex min-h-screen flex-col text-foreground">
+    <div className="flex min-h-dvh flex-col text-foreground">
       <Navbar currentPath="/ticket" />
       <main className="mx-auto w-full max-w-xl flex-1 px-4 pt-5 pb-12 sm:pt-8">
         {code ? <Lookup key={`${shop.id}:${code}`} shop={shop} code={code} /> : <TicketNotFound code="" />}

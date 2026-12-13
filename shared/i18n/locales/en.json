@@ -175,5 +175,7 @@
   "install_body": "Open it from your home screen, like an app.",
   "install_ios": "Tap Share, then Add to Home Screen.",
   "install_button": "Install",
-  "install_dismiss": "Not now"
+  "install_dismiss": "Not now",
+  "shop_all": "All shops",
+  "shop_last": "Last used"
 }
