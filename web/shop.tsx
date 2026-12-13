@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useCallback, useEffect, useState, type ReactNode } from "react";
+import { Suspense, useCallback, useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { UploadSkeleton } from "@/shared/components/skeletons";
 import { ShopProvider, shopFetch, type Shop } from "@/shared/lib/shop";
@@ -19,6 +19,29 @@ const toShop = ({ id, url }: (typeof SHOPS)[number]): Shop => ({
 
 // Built once, so a shop keeps the same identity between renders.
 export const ALL_SHOPS = SHOPS.map((entry) => ({ ...entry, shop: toShop(entry) }));
+
+const LAST_SHOP = "libreprint:last-shop";
+
+/** The shop this device last reached, so the list can put it first. Storage can be blocked; then none is. */
+export function useLastShop() {
+  return useSyncExternalStore(
+    () => () => {},
+    () => {
+      try {
+        return localStorage.getItem(LAST_SHOP);
+      } catch {
+        return null;
+      }
+    },
+    () => null
+  );
+}
+
+export function rememberShop(id: string) {
+  try {
+    localStorage.setItem(LAST_SHOP, id);
+  } catch {}
+}
 
 function Gate({ children }: { children: (shop: Shop) => ReactNode }) {
   const router = useRouter();
