@@ -32,7 +32,9 @@ export async function api(path: string, { method = "GET", body, password }: { me
 }
 
 /** A shop's public queue right now. `ready` is today's finished orders, which the shop caps at 30. */
-export type Live = { online: boolean; ms: number; waiting: number; printing: number; ready: number };
+export type Live = { online: boolean; ms: number; waiting: number; printing: number; ready: number; queue: Order[]; done: Order[] };
+/** As the public board shows it: a partly hidden ticket code and where it is. */
+export type Order = { code: string; status: "queued" | "printing" | "done" };
 export const READY_CAP = 30;
 
 async function look(shop: ShopEntry): Promise<Live> {
@@ -43,9 +45,9 @@ async function look(shop: ShopEntry): Promise<Live> {
     if (!res.ok) throw new Error(String(res.status));
     const data = await res.json();
     const printing = data.waiting.filter((t: { status: string }) => t.status === "printing").length;
-    return { online: true, ms: Math.round(performance.now() - started), waiting: data.total - printing, printing, ready: data.ready.length };
+    return { online: true, ms: Math.round(performance.now() - started), waiting: data.total - printing, printing, ready: data.ready.length, queue: data.waiting, done: data.ready };
   } catch {
-    return { online: false, ms: 0, waiting: 0, printing: 0, ready: 0 };
+    return { online: false, ms: 0, waiting: 0, printing: 0, ready: 0, queue: [], done: [] };
   }
 }
 

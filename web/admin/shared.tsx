@@ -33,4 +33,8 @@ export async function copy(text: string) {
   }
 }
 
+/** One shop's own panel. It is named in ?id=, because a static site can't make a page for each one. */
+export const SHOP_PANEL = "/admin/shops/view";
+export const adminShopHref = (id: string, page?: "queue" | "settings") => `${SHOP_PANEL}${page ? `/${page}` : ""}?id=${encodeURIComponent(id)}`;
+
 export const shopLink = (id: string) => `${location.origin}/upload?shop=${encodeURIComponent(id)}`;

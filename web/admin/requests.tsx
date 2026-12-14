@@ -8,7 +8,7 @@ import type { ShopRequest } from "../shop-list";
 import { useAdmin } from "./app";
 import { PageTitle } from "./shared";
 
-function RequestCard({ request }: { request: ShopRequest }) {
+export function RequestCard({ request }: { request: ShopRequest }) {
   const { rows, add, askDelete, dismiss } = useAdmin();
 
   const accept = () => {

@@ -4,8 +4,8 @@
 // The server checks every request; nothing here is trusted.
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { ChevronRight, ExternalLink, Inbox, LayoutDashboard, RefreshCw, Store } from "lucide-react";
+import { usePathname, useSearchParams } from "next/navigation";
+import { ArrowLeft, ChevronRight, ExternalLink, Inbox, LayoutDashboard, ListOrdered, RefreshCw, Settings, Store } from "lucide-react";
 import { SIDEBAR_COOKIE } from "@/features/staff/shell/sidebar-cookie";
 import { SidebarStoreProvider } from "@/features/staff/shell/sidebar-store";
 import { DashboardShell } from "@/features/staff/shell/dashboard-shell";
@@ -20,6 +20,7 @@ import { isShopList, newShopId, readShopList, type ShopEntry, type ShopRequest }
 import { useWhileVisible } from "../shop";
 import { SHOPS } from "../shops";
 import { api, ApiError, UNREACHABLE, useLive, type Live } from "./data";
+import { adminShopHref, SHOP_PANEL } from "./shared";
 
 /** `key` is stable while editing; a new shop has no id until it is saved. */
 export type Row = ShopEntry & { key: string };
@@ -61,7 +62,7 @@ export function useAdmin() {
   return admin;
 }
 
-const PAGES: Record<string, string> = { "/admin": "Overview", "/admin/shops": "Shops", "/admin/requests": "Requests" };
+const PAGES: Record<string, string> = { "/admin": "Overview", "/admin/shops": "Shops", "/admin/requests": "Requests", [SHOP_PANEL]: "Overview", [`${SHOP_PANEL}/queue`]: "Queue", [`${SHOP_PANEL}/settings`]: "Settings" };
 const message = (error: unknown) => (error instanceof Error ? error.message : "Something went wrong.");
 const requestKey = (r: ShopRequest) => `${r.remove ? "-" : "+"}${r.url}`;
 
@@ -111,6 +112,7 @@ function SignIn({ onSignedIn, problem }: { onSignedIn: () => Promise<void>; prob
 
 export function AdminApp({ children }: { children: ReactNode }) {
   const pathname = usePathname();
+  const shopId = useSearchParams().get("id") ?? "";
   /** undefined while finding out whether this device is signed in; null if it is not. */
   const [draft, setDraft] = useState<Draft | null>();
   const [problem, setProblem] = useState("");
@@ -280,6 +282,26 @@ export function AdminApp({ children }: { children: ReactNode }) {
     dismiss: (url) => askRequests("DELETE", `?url=${encodeURIComponent(url)}`),
   };
 
+  // One shop has its own panel: the same sign-in and unsaved draft, with links about that shop only.
+  const inShop = pathname.startsWith(SHOP_PANEL);
+  const shop = inShop ? draft.published.find((s) => s.id === shopId) : undefined;
+  const nav = inShop
+    ? [
+        { title: "All shops", href: "/admin/shops", icon: ArrowLeft, exact: true },
+        ...(shop
+          ? [
+              { title: "Overview", href: adminShopHref(shop.id), icon: LayoutDashboard, exact: true, badge: waiting.filter((r) => r.url === shop.url).length },
+              { title: "Queue", href: adminShopHref(shop.id, "queue"), icon: ListOrdered },
+              { title: "Settings", href: adminShopHref(shop.id, "settings"), icon: Settings },
+            ]
+          : []),
+      ]
+    : [
+        { title: "Overview", href: "/admin", icon: LayoutDashboard, exact: true },
+        { title: "Shops", href: "/admin/shops", icon: Store },
+        { title: "Requests", href: "/admin/requests", icon: Inbox, badge: waiting.length },
+      ];
+
   const refreshAll = async () => {
     const [, asked] = await Promise.all([refresh(), askRequests()]);
     if (asked) toast("Up to date.", "success");
@@ -289,17 +311,20 @@ export function AdminApp({ children }: { children: ReactNode }) {
     <Context.Provider value={admin}>
       <SidebarStoreProvider initialCollapsed={document.cookie.includes(`${SIDEBAR_COOKIE}=1`)}>
         <DashboardShell
-          nav={[
-            { title: "Overview", href: "/admin", icon: LayoutDashboard, exact: true },
-            { title: "Shops", href: "/admin/shops", icon: Store },
-            { title: "Requests", href: "/admin/requests", icon: Inbox, badge: waiting.length },
-          ]}
-          navLabel="Shop manager"
+          nav={nav}
+          navLabel={shop ? shop.name : "Shop manager"}
+          navTitle={shop?.name}
           home="/admin"
           crumb={
             <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-1.5 text-sm">
               <span className="hidden text-muted-foreground sm:inline">Admin</span>
               <ChevronRight className="hidden size-3.5 text-muted-foreground sm:block" aria-hidden="true" />
+              {shop && (
+                <>
+                  <span className="hidden truncate text-muted-foreground sm:inline">{shop.name}</span>
+                  <ChevronRight className="hidden size-3.5 text-muted-foreground sm:block" aria-hidden="true" />
+                </>
+              )}
               <span className="truncate font-medium" aria-current="page">{PAGES[pathname] ?? "Overview"}</span>
             </nav>
           }
