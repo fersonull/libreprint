@@ -138,14 +138,15 @@ function Get-SiteUrl {
   if (-not $origin) { $origin = $SiteUrl }
   return $origin.TrimEnd("/")
 }
-# The published shop list as text. The one that came with the app covers a computer that is offline.
-function Get-ShopList {
-  try { return (Invoke-WebRequest "$(Get-SiteUrl)/api/shops" -UseBasicParsing -TimeoutSec 8).Content } catch {}
-  $file = Join-Path $AppDir "web\shops.ts"
-  if (Test-Path $file) { return (Get-Content $file -Raw) }
-  return ""
+# Whether the customer site lists this name: $null if the site can't be asked. The list that came
+# with the app is no answer, because it still names shops deleted since.
+function Test-Listed($name) {
+  try {
+    # The query skips the cached copy, which can be a minute behind a change.
+    $list = (Invoke-WebRequest "$(Get-SiteUrl)/api/shops?fresh=$([DateTime]::UtcNow.Ticks)" -UseBasicParsing -TimeoutSec 8).Content
+  } catch { return $null }
+  return $list -match [regex]::Escape("//$name.shares.zrok.io")
 }
-function Test-Listed($name) { return (Get-ShopList) -match [regex]::Escape("//$name.shares.zrok.io") }
 
 # --- Running processes -------------------------------------------------------
 # Only windows and links that this command (or scripts\start.ps1) started for this port.
@@ -248,7 +249,9 @@ function Invoke-Doctor {
     if ($allowed -eq $origin.TrimEnd("/")) { Good "The app accepts the customer site" }
     else { Add-Fault "The running app was built without the customer site address" "libreprint restart" }
   }
-  if (Test-Listed $name) { Good "Listed on the customer site" }
+  $listed = Test-Listed $name
+  if ($listed) { Good "Listed on the customer site" }
+  elseif ($null -eq $listed) { Note "Could not reach the customer site to check the shop list" }
   else { Add-Fault "Not in the customer site's shop list yet" "run 'libreprint shop' to ask for it to be listed" }
 
   Write-Host ""
