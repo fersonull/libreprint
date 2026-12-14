@@ -23,13 +23,13 @@ export function readShopList(input: unknown, keep: string[] = []): ShopEntry[] |
     if (shops.some((s) => s.url === address)) return `${label}: another shop has the same address.`;
     shops.push({ id, name: label, area: area.trim(), url: address, ...(hidden === true && { hidden: true }) });
   }
-  // Saved tickets and installed apps point at a shop by its ID, so a shop is hidden, never dropped.
+  // Saved tickets and installed apps point at a shop by its ID, so one only goes when it is named as deleted.
   const missing = keep.find((id) => !shops.some((s) => s.id === id));
-  return missing ? `The shop "${missing}" is missing. Hide a shop instead of removing it.` : shops;
+  return missing ? `The shop "${missing}" is missing. To remove a shop, delete it in the shop manager.` : shops;
 }
 
-/** A shop asking to be listed; it gets an ID when the admin adds it. */
-export type ShopRequest = { name: string; area: string; url: string };
+/** A shop asking to be listed (it gets an ID when the admin adds it), or with `remove`, to be taken off. */
+export type ShopRequest = { name: string; area: string; url: string; remove?: boolean };
 
 /** A light look at a list this site received or stored, before building links from it. */
 export function isShopList(input: unknown): input is ShopEntry[] {

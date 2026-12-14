@@ -70,4 +70,16 @@ for (let n = 1; n < MAX_REQUESTS; n++) await ask("POST", undefined, { ...asking,
 console.assert((await ask("POST", undefined, { ...asking, url: "https://one-more.shares.zrok.io" })).status === 429, "holds only so many");
 console.assert((await ask("DELETE", password, undefined, `?url=${encodeURIComponent(asking.url)}`)).body.requests.length === MAX_REQUESTS - 1, "dismisses");
 console.assert(saved === listBefore, "the shop list is untouched");
+
+// Removal: a request for a listed shop, then a delete that has to name it.
+console.assert((await ask("POST", undefined, { remove: true, url: "https://nobody.shares.zrok.io" })).body.status === "not-listed", "only listed shops can ask to go");
+console.assert((await ask("POST", undefined, { remove: true, url: good.url.toUpperCase(), name: "Impostor" })).body.status === "pending", "takes a removal request even when joins are full");
+const removal = (await ask("GET", password)).body.requests.find((r: { remove?: boolean }) => r.remove);
+console.assert(removal?.name === "Shop A", "uses the published name, not the sender's");
+const current = await call("GET", password);
+const without = current.shops.filter((s: { id: string }) => s.id !== "a");
+console.assert((await call("PUT", password, { shops: without, version: current.version })).status === 400, "a shop cannot go unnamed");
+console.assert((await call("PUT", password, { shops: without, version: current.version, deleted: ["a"] })).status === 200, "deletes a named shop");
+console.assert((await call("GET")).shops.every((s: { id: string }) => s.id !== "a"), "it is gone");
+console.assert((await ask("GET", password)).body.requests.every((r: { remove?: boolean }) => !r.remove), "its request is answered");
 console.log("shop-list ok");

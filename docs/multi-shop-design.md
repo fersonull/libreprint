@@ -26,7 +26,7 @@ No domain or database. The only server code outside the shop is in `api/`: the s
 
 1. Create a zrok account for the shop, enable it on the shop PC and reserve a name.
 2. Set `LIBREPRINT_ZROK_NAME` to that name, `SITE_ORIGIN` and a strong `STAFF_PASSWORD`.
-3. The shop asks to be listed (`libreprint shop`); approve it, or add it by hand, at `/admin`. Hidden shops leave the list but keep their ID, so old tickets still work.
+3. The shop asks to be listed (`libreprint shop`); approve it, or add it by hand, at `/admin`. Hidden shops leave the list but keep their ID, so old tickets still work. A hidden shop, or one that asked to go (`libreprint remove`), can be deleted for good.
 
 ## Limits
 
