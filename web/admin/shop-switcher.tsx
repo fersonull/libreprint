@@ -23,8 +23,9 @@ export function ShopSwitcher({ shops, current }: { shops: ShopEntry[]; current: 
         <SelectValue placeholder="Choose a shop" />
       </SelectTrigger>
       <SelectContent position="popper" align="start">
+        {/* The highlight already marks the choice; the list would cut the outline off. */}
         {shops.map((shop) => (
-          <SelectItem key={shop.id} value={shop.id}>
+          <SelectItem key={shop.id} value={shop.id} data-bare>
             {shop.name}
             {shop.hidden && <span className="text-muted-foreground"> · hidden</span>}
           </SelectItem>
