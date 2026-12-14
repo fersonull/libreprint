@@ -40,7 +40,7 @@ function Get-Config {
   $config = @{}
   if (Test-Path $ConfigFile) {
     try {
-      (ConvertFrom-Json (Get-Content $ConfigFile -Raw)).PSObject.Properties | ForEach-Object { $config[$_.Name] = $_.Value }
+      (ConvertFrom-Json (Get-Content $ConfigFile -Raw -Encoding UTF8)).PSObject.Properties | ForEach-Object { $config[$_.Name] = $_.Value }
     } catch { Note "The settings file is damaged and was ignored: $ConfigFile" }
   }
   return $config
@@ -249,7 +249,7 @@ function Invoke-Doctor {
     else { Add-Fault "The running app was built without the customer site address" "libreprint restart" }
   }
   if (Test-Listed $name) { Good "Listed on the customer site" }
-  else { Add-Fault "Not in the customer site's shop list yet" "run 'libreprint shop' and send it to whoever manages the site" }
+  else { Add-Fault "Not in the customer site's shop list yet" "run 'libreprint shop' to ask for it to be listed" }
 
   Write-Host ""
   if ($script:problems) { Say "$($script:problems) thing(s) to fix. If stuck, send a photo of this screen for help." Yellow }
@@ -343,10 +343,21 @@ function Show-ShopEntry {
   $shopName = $config.shopName
   if (-not $shopName) { $shopName = Ask "Shop name" "libreprint" }
   $area = "$($config.area)"
+  $address = "https://$name.shares.zrok.io"
+  if (Confirm-Yes "Ask for this shop to be listed on the customer site?") {
+    $body = @{ name = $shopName; area = $area; url = $address } | ConvertTo-Json -Compress
+    try {
+      # As bytes: Windows PowerShell would otherwise garble letters like n-tilde.
+      $answer = Invoke-RestMethod "$(Get-SiteUrl)/api/requests" -Method Post -ContentType "application/json; charset=utf-8" -Body ([Text.Encoding]::UTF8.GetBytes($body)) -TimeoutSec 15
+      if ($answer.status -eq "listed") { Good "This shop is already on the customer site." }
+      else { Good "Request sent. The shop appears once the site manager approves it." }
+      return
+    } catch { Bad "Could not send the request: $($_.Exception.Message)" }
+  }
   $entry = @(
     "Shop name: $shopName",
     "Town or area: $area",
-    "Address: https://$name.shares.zrok.io"
+    "Address: $address"
   ) -join "`r`n"
   Title "Send this to whoever manages the customer site (it is copied too; just paste):"
   Write-Host $entry
@@ -492,7 +503,7 @@ function Show-Help {
     "libreprint update          get the newest version",
     "libreprint password        change the staff password",
     "libreprint link            change this shop's public link name",
-    "libreprint shop            the details to send to the customer site manager",
+    "libreprint shop            ask to be listed on the customer site",
     "libreprint autostart on    start by itself at sign-in (or: autostart off)",
     "libreprint setup           run first-time setup again",
     "libreprint uninstall       remove the command and shortcuts (keeps documents)"

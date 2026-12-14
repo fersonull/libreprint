@@ -67,11 +67,11 @@ The desktop icon opens a numbered menu. The same actions work as commands in any
 | `libreprint logs` | recent server and link messages |
 | `libreprint update` | download the newest version from `main` |
 | `libreprint password` / `link` | change the staff password or public link name |
-| `libreprint shop` | print the details the site manager needs to list the shop |
+| `libreprint shop` | ask for the shop to be listed on the customer site |
 | `libreprint autostart on` / `off` | start when signing in to Windows |
 | `libreprint uninstall` | remove the command and shortcuts, keeping documents |
 
-A new shop appears on the customer site once the site manager adds it at `/admin`.
+Setup offers to send a request to be listed, and `libreprint shop` sends it again. A new shop appears on the customer site once the site manager approves it at `/admin`.
 
 ### Daily start (shop PC)
 

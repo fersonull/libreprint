@@ -14,12 +14,12 @@ export const MIN_PASSWORD = 16;
 
 const digest = (value: string) => createHash("sha256").update(value).digest();
 
-function reply(status: number, body: object, cache = "no-store") {
+export function reply(status: number, body: object, cache = "no-store") {
   return Response.json(body, { status, headers: { "Cache-Control": cache, Vary: "Authorization" } });
 }
 
 /** An error reply, or null if the request carries the admin password. */
-async function refuse(request: Request, password: string | undefined, failureDelay: number) {
+export async function refuse(request: Request, password: string | undefined, failureDelay: number) {
   if (!password || password.length < MIN_PASSWORD) {
     return reply(503, { error: `Set ADMIN_PASSWORD (at least ${MIN_PASSWORD} characters) in the site's settings, then redeploy.` });
   }
@@ -30,6 +30,12 @@ async function refuse(request: Request, password: string | undefined, failureDel
   return reply(401, { error: "Wrong password." });
 }
 
+/** The published list: until the first save, the one built into the site. */
+export async function readPublished(store: Store) {
+  const stored = await store.read();
+  return { shops: stored ? (JSON.parse(stored.text) as ShopEntry[]) : SHOPS, version: stored?.version ?? null };
+}
+
 export async function handleShops(request: Request, store: Store, password: string | undefined, failureDelay = 1000) {
   if (request.method !== "GET" && request.method !== "PUT") return reply(405, { error: "Method not allowed." });
   const signedIn = request.method === "PUT" || request.headers.has("authorization");
@@ -38,10 +44,7 @@ export async function handleShops(request: Request, store: Store, password: stri
     if (refusal) return refusal;
   }
   try {
-    const stored = await store.read();
-    // Until the first save, the list built into the site is the published one.
-    const shops = stored ? (JSON.parse(stored.text) as ShopEntry[]) : SHOPS;
-    const version = stored?.version ?? null;
+    const { shops, version } = await readPublished(store);
 
     if (request.method === "GET") {
       return reply(200, { shops, version }, signedIn ? "no-store" : "public, max-age=0, s-maxage=30, stale-while-revalidate=30");
