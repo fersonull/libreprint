@@ -24,7 +24,7 @@ function savedView(): View {
   }
 }
 
-function Field({ label, ...input }: { label: string } & React.ComponentProps<typeof Input>) {
+export function Field({ label, ...input }: { label: string } & React.ComponentProps<typeof Input>) {
   return (
     <label className="flex flex-col gap-1.5 text-[13px] font-semibold text-muted-foreground">
       {label}
@@ -34,7 +34,7 @@ function Field({ label, ...input }: { label: string } & React.ComponentProps<typ
   );
 }
 
-export function ShopCard({ row, place, count, sortable, view }: { row: Row; place: number; count: number; sortable: boolean; view: View }) {
+function ShopCard({ row, place, count, sortable, view }: { row: Row; place: number; count: number; sortable: boolean; view: View }) {
   const { live, busy, patch, move, drop, askDelete, published } = useAdmin();
   const saved = published.find((s) => s.id === row.id);
   const now = saved ? live[saved.url] : undefined;

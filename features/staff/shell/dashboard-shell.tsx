@@ -27,9 +27,11 @@ function SideTip({ label, show, children }: { label: string; show: boolean; chil
   );
 }
 
-export function DashboardShell({ nav, navLabel, home, crumb, actions, toggles, signOutLabel, onSignOut, children }: {
+export function DashboardShell({ nav, navLabel, navTitle, home, crumb, actions, toggles, signOutLabel, onSignOut, children }: {
   nav: NavItem[];
   navLabel: string;
+  /** Names what the links are about, above them. */
+  navTitle?: string;
   home: string;
   crumb: ReactNode;
   /** Beside the breadcrumb, at the right of the header. */
@@ -81,8 +83,10 @@ export function DashboardShell({ nav, navLabel, home, crumb, actions, toggles, s
           </div>
 
           <nav className="flex flex-1 flex-col gap-1 px-3 py-3" aria-label={navLabel}>
+            {navTitle && <p className={cn("truncate px-4 pb-1 text-xs font-semibold text-muted-foreground", label)}>{navTitle}</p>}
             {nav.map(({ title, href, icon: Icon, exact, badge }) => {
-              const active = exact ? pathname === href : pathname.startsWith(href);
+              const path = href.split("?")[0];
+              const active = exact ? pathname === path : pathname.startsWith(path);
               return (
                 <SideTip key={href} label={title} show={collapsed}>
                   <Link
