@@ -50,7 +50,8 @@ type Admin = {
   /** Requests not already dealt with in the draft. */
   requests: ShopRequest[];
   requestError: string;
-  dismiss: (url: string) => void;
+  /** False if the server did not take it; the reason has then been shown. */
+  dismiss: (url: string) => Promise<boolean>;
 };
 
 const Context = createContext<Admin | null>(null);
@@ -276,7 +277,7 @@ export function AdminApp({ children }: { children: ReactNode }) {
     askDelete: setDeleting,
     requests: waiting,
     requestError,
-    dismiss: (url) => void askRequests("DELETE", `?url=${encodeURIComponent(url)}`),
+    dismiss: (url) => askRequests("DELETE", `?url=${encodeURIComponent(url)}`),
   };
 
   const refreshAll = async () => {

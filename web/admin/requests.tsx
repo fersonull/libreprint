@@ -35,9 +35,8 @@ function RequestCard({ request }: { request: ShopRequest }) {
           type="button"
           variant="ghost"
           className="h-11"
-          onClick={() => {
-            dismiss(request.url);
-            toast(request.remove ? `${request.name} stays listed.` : `Dismissed ${request.name}.`);
+          onClick={async () => {
+            if (await dismiss(request.url)) toast(request.remove ? `${request.name} stays listed.` : `Dismissed ${request.name}.`, "success");
           }}
         >
           {request.remove ? "Keep it" : "Dismiss"}
