@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowDown, ArrowUp, Copy, Download, ExternalLink, Eye, EyeOff, Plus, Search, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, Copy, Download, ExternalLink, Eye, EyeOff, LayoutGrid, List, Pencil, Plus, Search, Trash2 } from "lucide-react";
 import { EmptyState } from "@/shared/components/empty-state";
 import { CounterBell } from "@/shared/components/illustrations";
 import { SegmentedToggle } from "@/shared/components/segmented-toggle";
@@ -12,6 +12,16 @@ import { useAdmin, type Row } from "./app";
 import { copy, PageTitle, shopLink, Status } from "./shared";
 
 type Filter = "all" | "online" | "offline" | "hidden";
+type View = "grid" | "list";
+const VIEW = "libreprint:admin-view";
+
+function savedView(): View {
+  try {
+    return localStorage.getItem(VIEW) === "list" ? "list" : "grid";
+  } catch {
+    return "grid";
+  }
+}
 
 function Field({ label, ...input }: { label: string } & React.ComponentProps<typeof Input>) {
   return (
@@ -23,24 +33,53 @@ function Field({ label, ...input }: { label: string } & React.ComponentProps<typ
   );
 }
 
-function ShopCard({ row, place, count, sortable }: { row: Row; place: number; count: number; sortable: boolean }) {
+function ShopCard({ row, place, count, sortable, view }: { row: Row; place: number; count: number; sortable: boolean; view: View }) {
   const { live, busy, patch, move, drop, askDelete, published } = useAdmin();
   const saved = published.find((s) => s.id === row.id);
   const now = saved ? live[saved.url] : undefined;
   const hide = row.hidden ? "Show to customers" : "Hide from customers";
+  // A shop not saved yet has to be typed in, so it starts open.
+  const [open, setOpen] = useState(!row.id);
+  const line = view === "list";
+  const editing = !line || open;
 
   return (
-    <fieldset className="flex min-w-0 flex-col gap-3 rounded-xl bg-card px-5 py-4" disabled={busy}>
+    <fieldset className={`flex min-w-0 flex-col gap-3 rounded-xl bg-card px-5 ${line ? "py-3" : "py-4"}`} disabled={busy}>
       <legend className="sr-only">{row.name || "New shop"}</legend>
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
+      <div className={`flex justify-between gap-3 ${line ? "flex-wrap items-center" : "items-start"}`}>
+        <div className={`min-w-0 ${line ? "flex-1 basis-40" : ""}`}>
           <p className="text-[15px] font-semibold break-words">
             {row.name || "New shop"}
             {row.hidden && <span className="font-normal text-muted-foreground"> · hidden</span>}
           </p>
+          {line && row.area && <p className="truncate text-xs text-muted-foreground">{row.area}</p>}
           {saved ? <Status live={now} /> : <p className="text-[13px] text-muted-foreground">Not saved yet</p>}
         </div>
-        <div className="flex shrink-0 flex-wrap justify-end">
+        {line && now?.online && (
+          <p className="text-xs text-muted-foreground tabular-nums">
+            {now.waiting} waiting · {now.printing} printing · {now.ready} ready
+          </p>
+        )}
+        <div className="ml-auto flex shrink-0 flex-wrap justify-end">
+          {line && (
+            <>
+              <Button type="button" variant="ghost" size="icon" className="size-10" aria-label="Edit" title="Edit" aria-expanded={open} onClick={() => setOpen(!open)}>
+                <Pencil aria-hidden="true" />
+              </Button>
+              {saved && (
+                <>
+                  <Button type="button" variant="ghost" size="icon" className="size-10" aria-label="Copy link" title="Copy link" onClick={() => copy(shopLink(saved.id))}>
+                    <Copy aria-hidden="true" />
+                  </Button>
+                  <Button asChild variant="ghost" size="icon" className="size-10">
+                    <a href={shopLink(saved.id)} target="_blank" rel="noreferrer" aria-label="Open shop page" title="Open shop page">
+                      <ExternalLink aria-hidden="true" />
+                    </a>
+                  </Button>
+                </>
+              )}
+            </>
+          )}
           {sortable && (
             <>
               <Button type="button" variant="ghost" size="icon" className="size-10" aria-label="Move up" title="Move up" disabled={place === 0} onClick={() => move(row.key, -1)}>
@@ -79,7 +118,7 @@ function ShopCard({ row, place, count, sortable }: { row: Row; place: number; co
         </div>
       </div>
 
-      {now?.online && (
+      {!line && now?.online && (
         <dl className="grid grid-cols-3 gap-2 text-center">
           {(
             [
@@ -96,13 +135,17 @@ function ShopCard({ row, place, count, sortable }: { row: Row; place: number; co
         </dl>
       )}
 
-      <div className="grid gap-3 sm:grid-cols-2">
-        <Field label="Shop name" value={row.name} maxLength={60} required onChange={(e) => patch(row.key, { name: e.target.value })} />
-        <Field label="Town or area" value={row.area} maxLength={60} onChange={(e) => patch(row.key, { area: e.target.value })} />
-      </div>
-      <Field label="Address" type="url" value={row.url} required placeholder="https://name.shares.zrok.io" onChange={(e) => patch(row.key, { url: e.target.value })} />
+      {editing && (
+        <div className={`grid gap-3 sm:grid-cols-2 ${line ? "xl:grid-cols-[1fr_1fr_2fr]" : ""}`}>
+          <Field label="Shop name" value={row.name} maxLength={60} required onChange={(e) => patch(row.key, { name: e.target.value })} />
+          <Field label="Town or area" value={row.area} maxLength={60} onChange={(e) => patch(row.key, { area: e.target.value })} />
+          <div className={line ? "sm:col-span-2 xl:col-span-1" : "sm:col-span-2"}>
+            <Field label="Address" type="url" value={row.url} required placeholder="https://name.shares.zrok.io" onChange={(e) => patch(row.key, { url: e.target.value })} />
+          </div>
+        </div>
+      )}
 
-      {saved && (
+      {!line && saved && (
         <div className="flex flex-wrap gap-2">
           <Button type="button" variant="outline" size="sm" onClick={() => copy(shopLink(saved.id))}>
             <Copy data-icon="inline-start" aria-hidden="true" />
@@ -124,6 +167,15 @@ export function Shops() {
   const { rows, published, live, add } = useAdmin();
   const [filter, setFilter] = useState<Filter>("all");
   const [search, setSearch] = useState("");
+  const [view, setView] = useState<View>(savedView);
+  const choose = (next: View) => {
+    setView(next);
+    try {
+      localStorage.setItem(VIEW, next);
+    } catch {
+      // Storage blocked: the choice just isn't remembered.
+    }
+  };
   const query = search.trim().toLowerCase();
 
   const shown = rows.filter((row) => {
@@ -164,15 +216,15 @@ export function Shops() {
         </div>
       </PageTitle>
 
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-        <label className="relative flex-1">
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
+        <label className="relative lg:flex-1">
           <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
           <span className="sr-only">Search shops</span>
           <Input type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search name, area or address" className="pl-10" />
         </label>
         <SegmentedToggle<Filter>
           label="Show"
-          className="sm:w-96"
+          className="lg:w-80"
           value={filter}
           onChange={setFilter}
           options={[
@@ -182,14 +234,24 @@ export function Shops() {
             { value: "hidden", label: "Hidden" },
           ]}
         />
+        <SegmentedToggle<View>
+          label="Layout"
+          className="lg:w-44"
+          value={view}
+          onChange={choose}
+          options={[
+            { value: "grid", label: "Grid", icon: LayoutGrid },
+            { value: "list", label: "List", icon: List },
+          ]}
+        />
       </div>
 
       {shown.length === 0 ? (
         <EmptyState art={CounterBell} title={rows.length ? "No shops match" : "No shops yet"} hint={rows.length ? "Try another search or filter." : "Add one, or approve a request."} className="rounded-xl bg-card" />
       ) : (
-        <div className="grid gap-3 xl:grid-cols-2">
+        <div className={`grid gap-3 ${view === "grid" ? "xl:grid-cols-2" : ""}`}>
           {shown.map((row) => (
-            <ShopCard key={row.key} row={row} place={rows.indexOf(row)} count={rows.length} sortable={filter === "all" && !query} />
+            <ShopCard key={row.key} view={view} row={row} place={rows.indexOf(row)} count={rows.length} sortable={filter === "all" && !query} />
           ))}
         </div>
       )}
