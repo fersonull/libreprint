@@ -61,7 +61,7 @@ export function useAdmin() {
   return admin;
 }
 
-const PAGES: Record<string, string> = { "/admin": "Overview", "/admin/shops": "Shops", "/admin/requests": "Requests" };
+const PAGES: Record<string, string> = { "/admin": "Overview", "/admin/shops": "Shops", "/admin/shops/view": "Shop", "/admin/requests": "Requests" };
 const message = (error: unknown) => (error instanceof Error ? error.message : "Something went wrong.");
 const requestKey = (r: ShopRequest) => `${r.remove ? "-" : "+"}${r.url}`;
 

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { ArrowDown, ArrowUp, Copy, Download, ExternalLink, Eye, EyeOff, LayoutGrid, List, Pencil, Plus, Search, Trash2 } from "lucide-react";
 import { EmptyState } from "@/shared/components/empty-state";
 import { CounterBell } from "@/shared/components/illustrations";
@@ -9,7 +10,7 @@ import { toast } from "@/shared/components/toast";
 import { Button } from "@/shared/components/ui/button";
 import { Input } from "@/shared/components/ui/input";
 import { useAdmin, type Row } from "./app";
-import { copy, PageTitle, shopLink, Status } from "./shared";
+import { adminShopHref, copy, PageTitle, shopLink, Status } from "./shared";
 
 type Filter = "all" | "online" | "offline" | "hidden";
 type View = "grid" | "list";
@@ -33,7 +34,7 @@ function Field({ label, ...input }: { label: string } & React.ComponentProps<typ
   );
 }
 
-function ShopCard({ row, place, count, sortable, view }: { row: Row; place: number; count: number; sortable: boolean; view: View }) {
+export function ShopCard({ row, place, count, sortable, view }: { row: Row; place: number; count: number; sortable: boolean; view: View }) {
   const { live, busy, patch, move, drop, askDelete, published } = useAdmin();
   const saved = published.find((s) => s.id === row.id);
   const now = saved ? live[saved.url] : undefined;
@@ -49,7 +50,13 @@ function ShopCard({ row, place, count, sortable, view }: { row: Row; place: numb
       <div className={`flex justify-between gap-3 ${line ? "flex-wrap items-center" : "items-start"}`}>
         <div className={`min-w-0 ${line ? "flex-1 basis-40" : ""}`}>
           <p className="text-[15px] font-semibold break-words">
-            {row.name || "New shop"}
+            {saved ? (
+              <Link href={adminShopHref(saved.id)} className="underline-offset-4 hover:underline">
+                {row.name || "New shop"}
+              </Link>
+            ) : (
+              row.name || "New shop"
+            )}
             {row.hidden && <span className="font-normal text-muted-foreground"> · hidden</span>}
           </p>
           {line && row.area && <p className="truncate text-xs text-muted-foreground">{row.area}</p>}

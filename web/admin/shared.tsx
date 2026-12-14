@@ -33,4 +33,6 @@ export async function copy(text: string) {
   }
 }
 
+export const adminShopHref = (id: string) => `/admin/shops/view?id=${encodeURIComponent(id)}`;
+
 export const shopLink = (id: string) => `${location.origin}/upload?shop=${encodeURIComponent(id)}`;

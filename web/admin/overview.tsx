@@ -11,7 +11,7 @@ import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle }
 import { Skeleton } from "@/shared/components/ui/skeleton";
 import { useAdmin } from "./app";
 import { READY_CAP } from "./data";
-import { copy, PageTitle, shopLink, Status } from "./shared";
+import { adminShopHref, copy, PageTitle, shopLink, Status } from "./shared";
 
 // recharts is large; it loads after the page.
 const QueueChart = dynamic(() => import("./chart").then((m) => m.QueueChart), { ssr: false, loading: () => <Skeleton className="h-[280px]" /> });
@@ -85,7 +85,9 @@ export function Overview() {
               <li key={s.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 px-6 py-3">
                 <div className="min-w-0 flex-1 basis-40">
                   <p className="truncate text-sm font-medium">
-                    {s.name}
+                    <Link href={adminShopHref(s.id)} className="underline-offset-4 hover:underline">
+                      {s.name}
+                    </Link>
                     {s.hidden && <span className="font-normal text-muted-foreground"> · hidden</span>}
                   </p>
                   <p className="truncate text-xs text-muted-foreground">{s.area || "No area"}</p>
