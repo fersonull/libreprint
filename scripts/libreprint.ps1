@@ -138,14 +138,23 @@ function Get-SiteUrl {
   if (-not $origin) { $origin = $SiteUrl }
   return $origin.TrimEnd("/")
 }
-# Whether the customer site lists this name: $null if the site can't be asked. The list that came
-# with the app is no answer, because it still names shops deleted since.
-function Test-Listed($name) {
+# This name on the customer site: "listed", "hidden" or "no", or $null if the site can't be asked. The
+# list that came with the app is no answer, because it still names shops deleted since.
+function Get-Listing($name) {
   try {
     # The query skips the cached copy, which can be a minute behind a change.
-    $list = (Invoke-WebRequest "$(Get-SiteUrl)/api/shops?fresh=$([DateTime]::UtcNow.Ticks)" -UseBasicParsing -TimeoutSec 8).Content
+    $data = (Invoke-WebRequest "$(Get-SiteUrl)/api/shops?fresh=$([DateTime]::UtcNow.Ticks)" -UseBasicParsing -TimeoutSec 8).Content | ConvertFrom-Json
   } catch { return $null }
-  return $list -match [regex]::Escape("//$name.shares.zrok.io")
+  if ($null -eq $data.shops) { return $null }
+  $shop = @($data.shops) | Where-Object { $_.url -eq "https://$name.shares.zrok.io" } | Select-Object -First 1
+  if (-not $shop) { return "no" }
+  if ($shop.hidden) { return "hidden" }
+  return "listed"
+}
+function Test-Listed($name) {
+  $listing = Get-Listing $name
+  if ($null -eq $listing) { return $null }
+  return $listing -ne "no"
 }
 
 # --- Running processes -------------------------------------------------------
@@ -203,6 +212,12 @@ function Start-Shop {
   & (Join-Path $PSScriptRoot "start.ps1")
 }
 
+function Show-Listing($listing) {
+  if ($listing -eq "listed") { Good "Listed on the customer site" }
+  elseif ($listing -eq "hidden") { Note "Hidden on the customer site, so customers don't see it in the list. Ask the site manager to show it." }
+  elseif ($listing -eq "no") { Note "Not listed on the customer site. To ask for it: libreprint shop" }
+  else { Note "Could not check whether the shop is listed. Check the internet connection." }
+}
 function Show-Status {
   Title "libreprint status"
   $port = Get-Port
@@ -211,6 +226,7 @@ function Show-Status {
   else { Bad "Shop app is not running. Run: libreprint start" }
   if (Test-Libreprint "https://$name.shares.zrok.io/upload" @{ skip_zrok_interstitial = "1" }) { Good "Customers can reach it: https://$name.shares.zrok.io" }
   else { Bad "Customers cannot reach it at https://$name.shares.zrok.io" }
+  Show-Listing (Get-Listing $name)
 }
 
 function Add-Fault($text, $fix) { Bad $text; Say "        Fix: $fix"; $script:problems++ }
@@ -249,10 +265,9 @@ function Invoke-Doctor {
     if ($allowed -eq $origin.TrimEnd("/")) { Good "The app accepts the customer site" }
     else { Add-Fault "The running app was built without the customer site address" "libreprint restart" }
   }
-  $listed = Test-Listed $name
-  if ($listed) { Good "Listed on the customer site" }
-  elseif ($null -eq $listed) { Note "Could not reach the customer site to check the shop list" }
-  else { Add-Fault "Not in the customer site's shop list yet" "run 'libreprint shop' to ask for it to be listed" }
+  $listing = Get-Listing $name
+  if ($listing -eq "no") { Add-Fault "Not in the customer site's shop list yet" "run 'libreprint shop' to ask for it to be listed" }
+  else { Show-Listing $listing }
 
   Write-Host ""
   if ($script:problems) { Say "$($script:problems) thing(s) to fix. If stuck, send a photo of this screen for help." Yellow }
@@ -362,11 +377,11 @@ function Show-ShopEntry {
     "Town or area: $area",
     "Address: $address"
   ) -join "`r`n"
-  Title "Send this to whoever manages the customer site (it is copied too; just paste):"
+  Title "Send this to the site manager (it is copied too; just paste):"
   Write-Host $entry
   try { Set-Clipboard -Value $entry } catch {}
   Write-Host ""
-  Say "They add it at $(Get-SiteUrl)/admin, and customers see it within a minute."
+  Say "Once they add it, customers see your shop within a minute."
 }
 
 function Request-Removal {
@@ -393,6 +408,7 @@ function Install-Command {
   # Written with the variable so a user name with accents survives the batch file.
   $shown = $script.Replace($env:USERPROFILE, "%USERPROFILE%")
   [IO.File]::WriteAllText((Join-Path $bin "libreprint.cmd"), "@echo off`r`npowershell -NoProfile -ExecutionPolicy Bypass -File `"$shown`" %*`r`n")
+  Copy-Item (Get-ShimPath) (Get-AliasPath) -Force
   $other = Get-Command libreprint -ErrorAction SilentlyContinue | Where-Object { $_.Source -and -not $_.Source.StartsWith($bin) } | Select-Object -First 1
   if ($other) { Note "Another 'libreprint' command exists at $($other.Source). Remove it to avoid confusion." }
   $path = "$([Environment]::GetEnvironmentVariable("Path", "User"))"
@@ -400,7 +416,7 @@ function Install-Command {
     [Environment]::SetEnvironmentVariable("Path", (@($path.TrimEnd(";"), $bin) -join ";").TrimStart(";"), "User")
     $env:Path = "$env:Path;$bin"
   }
-  Good "The 'libreprint' command works in any new PowerShell or Command Prompt window."
+  Good "The 'libreprint' command (or 'lbp' for short) works in any new PowerShell or Command Prompt window."
 }
 function New-Shortcut($path, $target, $arguments, $windowStyle = 1) {
   $link = (New-Object -ComObject WScript.Shell).CreateShortcut($path)
@@ -410,6 +426,12 @@ function New-Shortcut($path, $target, $arguments, $windowStyle = 1) {
   $link.Save()
 }
 function Get-ShimPath { Join-Path $LpHome "bin\libreprint.cmd" }
+# "lbp" is the same command, typed short. Not "lp": PowerShell already uses that for the printer.
+function Get-AliasPath { Join-Path $LpHome "bin\lbp.cmd" }
+# Copied from the long one, so both always run the same script. Also gives it to shops installed earlier.
+function Add-Alias {
+  if ((Test-Path (Get-ShimPath)) -and -not (Test-Path (Get-AliasPath))) { Copy-Item (Get-ShimPath) (Get-AliasPath) }
+}
 function Get-StartupLink { Join-Path ([Environment]::GetFolderPath("Startup")) "libreprint.lnk" }
 function Get-DesktopLink { Join-Path ([Environment]::GetFolderPath("Desktop")) "libreprint.lnk" }
 function Set-Autostart($on) {
@@ -434,7 +456,7 @@ function Uninstall-Shop {
   $bin = Join-Path $LpHome "bin"
   $path = "$([Environment]::GetEnvironmentVariable("Path", "User"))"
   [Environment]::SetEnvironmentVariable("Path", (($path -split ";" | Where-Object { $_ -and $_ -ne $bin }) -join ";"), "User")
-  if (Test-Path (Get-ShimPath)) { Remove-Item (Get-ShimPath) }
+  foreach ($shim in @((Get-ShimPath), (Get-AliasPath))) { if (Test-Path $shim) { Remove-Item $shim } }
   Say "To erase documents and order history too, delete the folder $AppDir. That cannot be undone."
   Good "Removed. To use it again: powershell -ExecutionPolicy Bypass -File `"$PSScriptRoot\libreprint.ps1`" setup"
 }
@@ -512,7 +534,7 @@ function Invoke-Setup {
 function Show-Help {
   Title "libreprint commands"
   @(
-    "libreprint                 menu",
+    "libreprint                 menu (lbp works in place of libreprint)",
     "libreprint start           open the shop",
     "libreprint stop            close the shop",
     "libreprint restart         close and open again (fixes most problems)",
@@ -577,4 +599,5 @@ function Show-Menu {
 }
 
 if ($Command -eq "__lib") { return }  # tests load the functions only
+Add-Alias
 if ($Command) { Invoke-ShopCommand $Command $Option } else { Show-Menu }
