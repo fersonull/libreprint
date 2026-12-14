@@ -1,6 +1,6 @@
 // Self-check for the shop list rules and /api/shops. Run: bun run web/shop-list.check.ts
 import { handleRequests, MAX_REQUESTS } from "../api/_requests";
-import { handleShops, type Store } from "../api/_shops";
+import { handleSession, handleShops, type Store } from "../api/_shops";
 import { newShopId, readShopList } from "./shop-list";
 import { SHOPS } from "./shops";
 
@@ -82,4 +82,19 @@ console.assert((await call("PUT", password, { shops: without, version: current.v
 console.assert((await call("PUT", password, { shops: without, version: current.version, deleted: ["a"] })).status === 200, "deletes a named shop");
 console.assert((await call("GET")).shops.every((s: { id: string }) => s.id !== "a"), "it is gone");
 console.assert((await ask("GET", password)).body.requests.every((r: { remove?: boolean }) => !r.remove), "its request is answered");
+// Staying signed in: the cookie stands in for the password, and only for as long and as true as it is.
+const session = (method: string, headers: Record<string, string> = {}, secret = password) =>
+  handleSession(new Request("http://site/api/session", { method, headers }), secret, 0);
+const signedIn = await session("POST", { authorization: `Bearer ${encodeURIComponent(password)}` });
+const set = signedIn.headers.get("set-cookie")!;
+console.assert(/HttpOnly; Secure; SameSite=Strict/.test(set), "scripts and other sites cannot use the cookie");
+console.assert((await session("POST", { authorization: "Bearer wrong" })).status === 401, "a wrong password gets no cookie");
+const cookie = set.split(";")[0];
+const isIn = async (value: string, secret = password) => (await (await session("GET", { cookie: value }, secret)).json()).signedIn;
+console.assert(await isIn(cookie), "the cookie is remembered");
+console.assert(!(await isIn(cookie, "another-password-entirely")), "a new password signs out");
+console.assert(!(await isIn(cookie.replace(/=\d/, "=9"))), "a stretched expiry is refused");
+const byCookie = await handleShops(new Request("http://site/api/shops", { method: "PUT", headers: { cookie }, body: "null" }), store, password, 0);
+console.assert(byCookie.status === 409, "the cookie is accepted for saving");
+console.assert((await session("DELETE")).headers.get("set-cookie")!.includes("Max-Age=0"), "signs out");
 console.log("shop-list ok");

@@ -13,6 +13,7 @@ import {
   CardTitle,
 } from "@/shared/components/ui/card";
 import { StatusBadge } from "@/shared/components/status-badge";
+import { Stat } from "@/shared/components/stat";
 import { EmptyState } from "@/shared/components/empty-state";
 import { EmptyTray, FoundStub } from "@/shared/components/illustrations";
 import type { getOverview, TicketSummary } from "../queries";
@@ -28,31 +29,6 @@ const DailyChart = dynamic(() => import("./daily-chart").then((m) => m.DailyChar
 });
 
 type OverviewData = ReturnType<typeof getOverview>;
-
-function Stat({
-  label,
-  value,
-  hint,
-  dot,
-}: {
-  label: string;
-  value: number;
-  hint?: string;
-  dot: string;
-}) {
-  return (
-    <div className="flex flex-col gap-1 rounded-lg bg-card px-5 py-4">
-      <dt className="flex items-center gap-1.5 text-sm text-muted-foreground">
-        <span className={`size-1.5 rounded-full ${dot}`} aria-hidden="true" />
-        {label}
-      </dt>
-      <dd className="font-mono text-3xl font-semibold tracking-tight tabular-nums">
-        {value}
-      </dd>
-      {hint && <dd className="text-xs text-muted-foreground">{hint}</dd>}
-    </div>
-  );
-}
 
 function TicketRow({
   ticket,
