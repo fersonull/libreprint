@@ -21,6 +21,7 @@ import { useWhileVisible } from "../shop";
 import { SHOPS } from "../shops";
 import { api, ApiError, UNREACHABLE, useLive, type Live } from "./data";
 import { adminShopHref, SHOP_PANEL } from "./shared";
+import { ShopSwitcher } from "./shop-switcher";
 
 /** `key` is stable while editing; a new shop has no id until it is saved. */
 export type Row = ShopEntry & { key: string };
@@ -313,7 +314,7 @@ export function AdminApp({ children }: { children: ReactNode }) {
         <DashboardShell
           nav={nav}
           navLabel={shop ? shop.name : "Shop manager"}
-          navTitle={shop?.name}
+          brand={inShop ? <ShopSwitcher shops={draft.published} current={shop?.id ?? ""} /> : undefined}
           home="/admin"
           crumb={
             <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-1.5 text-sm">
