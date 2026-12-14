@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { CounterBell } from "@/shared/components/illustrations";
 import { Button } from "@/shared/components/ui/button";
 import { Input } from "@/shared/components/ui/input";
@@ -9,9 +9,10 @@ import { useI18n } from "@/shared/lib/i18n";
 import { Loader2, AlertCircle, Eye, EyeOff } from "lucide-react";
 
 export function LoginForm() {
-  const router = useRouter();
   const searchParams = useSearchParams();
-  const from = searchParams.get("from") || "/staff/dashboard";
+  // Only back into the dashboard: `from` comes from the address bar.
+  const requested = searchParams.get("from");
+  const from = requested?.startsWith("/staff/dashboard") ? requested : "/staff/dashboard";
   const { t } = useI18n();
 
   const [password, setPassword] = useState("");
@@ -43,8 +44,8 @@ export function LoginForm() {
         throw new Error(data.error || "Incorrect password.");
       }
 
-      router.push(from);
-      router.refresh();
+      // A full load: the router may still hold the signed-out redirect it fetched for the dashboard.
+      window.location.assign(from);
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : "Authentication failed.";
       setErrorMessage(msg);
@@ -87,6 +88,7 @@ export function LoginForm() {
             required
             autoFocus
             autoComplete="current-password"
+            placeholder={t("password_placeholder")}
             className="h-13 pr-14"
           />
           <button

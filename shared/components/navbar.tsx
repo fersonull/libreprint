@@ -85,7 +85,7 @@ export function Navbar({ currentPath = "/upload", isStaff = false }: NavbarProps
           {isStaff && (
             <NavLink href="/staff/dashboard" active={currentPath.startsWith("/staff")}>
               <Shield className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>{t("staff_nav")}</span>
+              <span className="sr-only sm:not-sr-only">{t("staff_nav")}</span>
             </NavLink>
           )}
           </div>

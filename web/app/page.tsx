@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { ArrowRight, Settings } from "lucide-react";
+import { EmptyState } from "@/shared/components/empty-state";
+import { UnpluggedPrinter } from "@/shared/components/illustrations";
 import { LibrePrintLogo } from "@/shared/components/logo";
 import { Button } from "@/shared/components/ui/button";
 import { Skeleton } from "@/shared/components/ui/skeleton";
@@ -75,6 +77,7 @@ export default function Page() {
       </header>
       <main className="pt-8">
         <h1 className="mb-6 text-[22px] font-[650] tracking-[-0.02em]">{t("shop_choose")}</h1>
+        {shops.length === 0 && <EmptyState art={UnpluggedPrinter} title={t("shop_none")} className="rounded-xl bg-card py-14" />}
         <ul className="flex flex-col gap-3">
           {shops.map((entry) => (
             <ShopRow key={entry.id} {...entry} lastUsed={entry.id === last} ready={last !== undefined} />

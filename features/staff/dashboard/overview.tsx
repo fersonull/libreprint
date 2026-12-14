@@ -13,7 +13,8 @@ import {
   CardTitle,
 } from "@/shared/components/ui/card";
 import { StatusBadge } from "@/shared/components/status-badge";
-import { EmptyTray } from "@/shared/components/illustrations";
+import { EmptyState } from "@/shared/components/empty-state";
+import { EmptyTray, FoundStub } from "@/shared/components/illustrations";
 import type { getOverview, TicketSummary } from "../queries";
 import { LiveRefresh } from "@/shared/components/live-refresh";
 import { plural, timeAgo, when } from "../format";
@@ -129,7 +130,11 @@ export function Overview({ data }: { data: OverviewData }) {
           <CardDescription>Last seven days</CardDescription>
         </CardHeader>
         <CardContent className="text-muted-foreground">
-          <DailyChart daily={data.daily} />
+          {data.daily.some((day) => day.tickets > 0) ? (
+            <DailyChart daily={data.daily} />
+          ) : (
+            <EmptyState title="No tickets in the last seven days" hint="The chart fills in as customers send documents." />
+          )}
         </CardContent>
       </Card>
 
@@ -147,10 +152,7 @@ export function Overview({ data }: { data: OverviewData }) {
             </CardAction>
           </CardHeader>
           {data.upNext.length === 0 ? (
-            <CardContent className="flex flex-col items-center gap-2 py-10 text-center">
-              <EmptyTray className="h-20 w-auto" />
-              <p className="text-sm font-medium">Nothing waiting</p>
-            </CardContent>
+            <EmptyState art={EmptyTray} title="Nothing waiting" hint="New orders appear here on their own." />
           ) : (
             <ul className="divide-y">
               {data.upNext.map((ticket) => (
@@ -184,9 +186,7 @@ export function Overview({ data }: { data: OverviewData }) {
             </CardAction>
           </CardHeader>
           {data.recentlyDone.length === 0 ? (
-            <CardContent className="py-10 text-center text-sm text-muted-foreground">
-              No finished tickets yet.
-            </CardContent>
+            <EmptyState art={FoundStub} title="No finished tickets yet" hint="Orders land here once their documents are printed." />
           ) : (
             <ul className="divide-y">
               {data.recentlyDone.map((ticket) => (

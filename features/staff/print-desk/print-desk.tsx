@@ -8,7 +8,9 @@ import { Button } from "@/shared/components/ui/button";
 import { Card } from "@/shared/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/shared/components/ui/table";
 import { StatusBadge, type PrintStatus } from "@/shared/components/status-badge";
-import { EmptyTray } from "@/shared/components/illustrations";
+import { useSearchParams } from "next/navigation";
+import { EmptyState } from "@/shared/components/empty-state";
+import { EmptyTray, MissingStub } from "@/shared/components/illustrations";
 import type { TicketSummary } from "../queries";
 import { LiveRefresh } from "@/shared/components/live-refresh";
 import { Pager } from "@/shared/components/pager";
@@ -25,6 +27,12 @@ interface DeskProps {
 
 export function PrintDesk({ list, counts, filter, sort }: DeskProps) {
   const { t } = useI18n();
+  const searching = Boolean(useSearchParams().get("q"));
+  const [emptyTitle, emptyHint] = searching
+    ? [t("no_search_results"), "Check the spelling, or search by ticket code."]
+    : filter === "done"
+      ? ["No finished orders yet", "Orders land here once their documents are printed."]
+      : [filter === "printing" ? "Nothing is printing" : filter === "all" ? "No orders yet" : t("empty_queue_title"), "New orders appear here on their own."];
   const tabs = [
     { value: "active", label: "To print", count: counts.queued + counts.printing },
     { value: "queued", label: t("queued_tab"), count: counts.queued },
@@ -55,10 +63,7 @@ export function PrintDesk({ list, counts, filter, sort }: DeskProps) {
 
       <Card className="gap-0 py-0">
         {list.rows.length === 0 ? (
-          <div className="flex flex-col items-center gap-2 px-6 py-14 text-center">
-            <EmptyTray className="mb-2 h-24 w-auto" />
-            <h2 className="font-medium">{filter === "active" ? t("empty_queue_title") : t("no_search_results")}</h2>
-          </div>
+          <EmptyState art={searching ? MissingStub : EmptyTray} title={emptyTitle} hint={emptyHint} className="py-14" />
         ) : (
           <Table>
             <TableHeader>
@@ -119,7 +124,7 @@ export function PrintDesk({ list, counts, filter, sort }: DeskProps) {
         )}
       </Card>
 
-      <Pager page={list.page} pageCount={list.pageCount} total={list.total} pageSize={list.pageSize} sizes />
+      {list.total > 0 && <Pager page={list.page} pageCount={list.pageCount} total={list.total} pageSize={list.pageSize} sizes />}
     </div>
   );
 }
