@@ -18,7 +18,7 @@ export function readShopList(input: unknown, keep: string[] = []): ShopEntry[] |
     if (typeof area !== "string" || area.trim().length > 60) return `${label}: the town or area can have up to 60 characters.`;
     if (typeof id !== "string" || !ID.test(id) || id.length > 60) return `${label}: the ID can only have small letters, numbers and dashes.`;
     const address = typeof url === "string" ? url.trim().toLowerCase().replace(/\/+$/, "") : "";
-    if (!ADDRESS.test(address)) return `${label}: the address must look like https://name.shares.zrok.io`;
+    if (address.length > 100 || !ADDRESS.test(address)) return `${label}: the address must look like https://name.shares.zrok.io`;
     if (shops.some((s) => s.id === id)) return `${label}: another shop has the same ID.`;
     if (shops.some((s) => s.url === address)) return `${label}: another shop has the same address.`;
     shops.push({ id, name: label, area: area.trim(), url: address, ...(hidden === true && { hidden: true }) });
@@ -27,6 +27,9 @@ export function readShopList(input: unknown, keep: string[] = []): ShopEntry[] |
   const missing = keep.find((id) => !shops.some((s) => s.id === id));
   return missing ? `The shop "${missing}" is missing. Hide a shop instead of removing it.` : shops;
 }
+
+/** A shop asking to be listed; it gets an ID when the admin adds it. */
+export type ShopRequest = { name: string; area: string; url: string };
 
 /** A light look at a list this site received or stored, before building links from it. */
 export function isShopList(input: unknown): input is ShopEntry[] {
@@ -38,7 +41,8 @@ export function isShopList(input: unknown): input is ShopEntry[] {
 
 /** A new shop's ID, from its name and area, that no other shop has. */
 export function newShopId(name: string, area: string, taken: string[]) {
-  const base = `${name} ${area}`.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 50).replace(/-+$/, "") || "shop";
+  // Accents come off first, so "Peña" gives "pena" and not "pe-a".
+  const base = `${name} ${area}`.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 50).replace(/-+$/, "") || "shop";
   let id = base;
   for (let n = 2; taken.includes(id); n++) id = `${base}-${n}`;
   return id;

@@ -13,7 +13,7 @@ Customer's browser ── pages ──> static site (web/, on Vercel)
         └── files and status ──> https://<shop-name>.shares.zrok.io ──> shop PC (today's app)
 ```
 
-No domain or database. The only server code outside the shop is `api/shops.ts`, which keeps the shop list.
+No domain or database. The only server code outside the shop is in `api/`: the shop list, and requests to be listed.
 
 - **Site:** static pages for choosing a shop, upload, ticket and queue, built from the same components as the shop app. The shops are managed at `/admin` and stored in a private Vercel Blob file; `web/shops.ts` is the list it starts with and the fallback.
 - **Shop app:** allows one other origin (`SITE_ORIGIN`) to call the upload, ticket, push and queue APIs. Staff APIs and files stay same-origin.
@@ -26,7 +26,7 @@ No domain or database. The only server code outside the shop is `api/shops.ts`, 
 
 1. Create a zrok account for the shop, enable it on the shop PC and reserve a name.
 2. Set `LIBREPRINT_ZROK_NAME` to that name, `SITE_ORIGIN` and a strong `STAFF_PASSWORD`.
-3. Add the shop at `/admin` on the site. Hidden shops leave the list but keep their ID, so old tickets still work.
+3. The shop asks to be listed (`libreprint shop`); approve it, or add it by hand, at `/admin`. Hidden shops leave the list but keep their ID, so old tickets still work.
 
 ## Limits
 

@@ -163,7 +163,7 @@ export function ForAnyShop({ children }: { children: ReactNode }) {
 
 // Not a WebSocket: the list comes from a serverless function, and zrok's warning page answers any browser WebSocket to
 // a shop, because the handshake cannot carry the header that skips it. So the page asks again.
-function useWhileVisible(tick: () => void, ms: number) {
+export function useWhileVisible(tick: () => void, ms: number) {
   useEffect(() => {
     const run = () => {
       if (document.visibilityState === "visible") tick();

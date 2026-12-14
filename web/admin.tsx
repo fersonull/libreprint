@@ -1,13 +1,13 @@
 "use client";
 
 // The shop manager at /admin. The server checks the password on every request; nothing here is trusted.
-import { useState, type FormEvent } from "react";
+import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { ArrowDown, ArrowUp, Eye, EyeOff, Plus, Trash2 } from "lucide-react";
 import { LibrePrintLogo } from "@/shared/components/logo";
 import { Button } from "@/shared/components/ui/button";
 import { Input } from "@/shared/components/ui/input";
-import { isShopList, newShopId, readShopList, type ShopEntry } from "./shop-list";
-import { shopFor, useOnline } from "./shop";
+import { isShopList, newShopId, readShopList, type ShopEntry, type ShopRequest } from "./shop-list";
+import { shopFor, useOnline, useWhileVisible } from "./shop";
 
 /** `key` is stable while editing; a new shop has no id until it is saved. */
 type Row = ShopEntry & { key: string };
@@ -20,16 +20,24 @@ const open = (password: string, shops: ShopEntry[], version: string | null): Ses
   return { password, version, rows, saved: fingerprint(rows) };
 };
 
-async function call(password: string, body?: object) {
-  const res = await fetch("/api/shops", {
-    method: body ? "PUT" : "GET",
+const UNREACHABLE = "Couldn't reach the server. Try again.";
+
+async function api(path: string, password: string, method = "GET", body?: object) {
+  const res = await fetch(path, {
+    method,
     headers: { authorization: `Bearer ${encodeURIComponent(password)}`, ...(body && { "content-type": "application/json" }) },
     body: body && JSON.stringify(body),
     cache: "no-store",
     signal: AbortSignal.timeout(15_000),
   }).catch(() => null);
   const data = await res?.json().catch(() => null);
-  if (!res?.ok || !isShopList(data?.shops)) throw new Error(data?.error ?? "Couldn't reach the server. Try again.");
+  if (!res?.ok || !data) throw new Error(data?.error ?? UNREACHABLE);
+  return data;
+}
+
+async function call(password: string, body?: object) {
+  const data = await api("/api/shops", password, body ? "PUT" : "GET", body);
+  if (!isShopList(data.shops)) throw new Error(UNREACHABLE);
   return data as { shops: ShopEntry[]; version: string | null };
 }
 
@@ -50,6 +58,58 @@ function Labelled({ label, ...input }: { label: string } & React.ComponentProps<
       {/* Or the typed text takes the label's grey. */}
       <Input {...input} className="font-normal text-foreground" />
     </label>
+  );
+}
+
+/** Shops that asked to be listed. Adding one only puts it in the form; saving publishes it. */
+function Requests({ password, saved, inForm, onAdd }: { password: string; saved: string; inForm: string[]; onAdd: (request: ShopRequest) => void }) {
+  const [requests, setRequests] = useState<ShopRequest[]>([]);
+  const [error, setError] = useState("");
+
+  const ask = useCallback(
+    (method = "GET", query = "") => {
+      api(`/api/requests${query}`, password, method)
+        .then((data) => {
+          if (!Array.isArray(data.requests)) throw new Error(UNREACHABLE);
+          setRequests(data.requests);
+          setError("");
+        })
+        .catch((err: Error) => setError(err.message));
+    },
+    [password]
+  );
+  // Again after a save, which answers the requests it published.
+  useEffect(() => ask(), [ask, saved]);
+  useWhileVisible(ask, 30_000);
+
+  const waiting = requests.filter((r) => !inForm.includes(r.url));
+  if (!error && waiting.length === 0) return null;
+
+  return (
+    <section aria-labelledby="waiting-heading" className="mb-8 flex flex-col gap-3">
+      <h2 id="waiting-heading" className="text-sm font-semibold">
+        Waiting to be listed <span className="font-normal text-muted-foreground">· {waiting.length}</span>
+      </h2>
+      {error && <p role="alert" className="text-sm text-destructive">Couldn&apos;t load requests. {error}</p>}
+      {waiting.map((r) => (
+        <div key={r.url} className="flex flex-wrap items-center gap-3 rounded-xl bg-card px-5 py-4">
+          <div className="min-w-0 flex-1 basis-48">
+            <p className="text-[15px] font-semibold break-words">{r.name}</p>
+            {r.area && <p className="text-[13px] break-words text-muted-foreground">{r.area}</p>}
+            <p className="text-[13px] break-all text-muted-foreground">{r.url}</p>
+            <Status shop={{ ...r, id: "request" }} />
+          </div>
+          <div className="flex gap-2">
+            <Button type="button" variant="ghost" className="h-11" onClick={() => ask("DELETE", `?url=${encodeURIComponent(r.url)}`)}>
+              Dismiss
+            </Button>
+            <Button type="button" className="h-11" onClick={() => onAdd(r)}>
+              Add
+            </Button>
+          </div>
+        </div>
+      ))}
+    </section>
   );
 }
 
@@ -139,62 +199,73 @@ export function Admin() {
             </Button>
           </form>
         ) : (
-          <form onSubmit={save} className="flex flex-col gap-3">
-            {session.rows.map((row, i) => {
-              const set = (patch: Partial<Row>) => change(session.rows.map((r) => (r.key === row.key ? { ...r, ...patch } : r)));
-              const move = (by: number) => {
-                const rows = [...session.rows];
-                [rows[i], rows[i + by]] = [rows[i + by], rows[i]];
-                change(rows);
-              };
-              const published = row.id && typeof readShopList([row]) !== "string";
-              return (
-                <fieldset key={row.key} className="flex flex-col gap-3 rounded-xl bg-card px-5 py-4" disabled={busy}>
-                  <legend className="sr-only">{row.name || "New shop"}</legend>
-                  <div className="flex items-center justify-between gap-3">
-                    <div>
-                      <p className="text-[15px] font-semibold break-words">
-                        {row.name || "New shop"}
-                        {row.hidden && <span className="font-normal text-muted-foreground"> · hidden</span>}
-                      </p>
-                      {published ? <Status shop={row} /> : <p className="text-[13px] text-muted-foreground">Not saved yet</p>}
-                    </div>
-                    <div className="flex shrink-0 gap-1">
-                      <Button type="button" variant="ghost" size="icon" className="size-10" aria-label="Move up" disabled={i === 0} onClick={() => move(-1)}>
-                        <ArrowUp aria-hidden="true" />
-                      </Button>
-                      <Button type="button" variant="ghost" size="icon" className="size-10" aria-label="Move down" disabled={i === session.rows.length - 1} onClick={() => move(1)}>
-                        <ArrowDown aria-hidden="true" />
-                      </Button>
-                      {row.id ? (
-                        <Button type="button" variant="ghost" size="icon" className="size-10" aria-label={row.hidden ? "Show to customers" : "Hide from customers"} title={row.hidden ? "Show to customers" : "Hide from customers"} onClick={() => set({ hidden: !row.hidden })}>
-                          {row.hidden ? <EyeOff aria-hidden="true" /> : <Eye aria-hidden="true" />}
+          <>
+            <Requests
+              password={session.password}
+              saved={session.saved}
+              inForm={session.rows.map((row) => row.url)}
+              onAdd={(request) => {
+                change([...session.rows, { ...request, key: request.url, id: "" }]);
+                setNotice(`${request.name} is added below. Save changes to publish it.`);
+              }}
+            />
+            <form onSubmit={save} className="flex flex-col gap-3">
+              {session.rows.map((row, i) => {
+                const set = (patch: Partial<Row>) => change(session.rows.map((r) => (r.key === row.key ? { ...r, ...patch } : r)));
+                const move = (by: number) => {
+                  const rows = [...session.rows];
+                  [rows[i], rows[i + by]] = [rows[i + by], rows[i]];
+                  change(rows);
+                };
+                const published = row.id && typeof readShopList([row]) !== "string";
+                return (
+                  <fieldset key={row.key} className="flex flex-col gap-3 rounded-xl bg-card px-5 py-4" disabled={busy}>
+                    <legend className="sr-only">{row.name || "New shop"}</legend>
+                    <div className="flex items-center justify-between gap-3">
+                      <div>
+                        <p className="text-[15px] font-semibold break-words">
+                          {row.name || "New shop"}
+                          {row.hidden && <span className="font-normal text-muted-foreground"> · hidden</span>}
+                        </p>
+                        {published ? <Status shop={row} /> : <p className="text-[13px] text-muted-foreground">Not saved yet</p>}
+                      </div>
+                      <div className="flex shrink-0 gap-1">
+                        <Button type="button" variant="ghost" size="icon" className="size-10" aria-label="Move up" disabled={i === 0} onClick={() => move(-1)}>
+                          <ArrowUp aria-hidden="true" />
                         </Button>
-                      ) : (
-                        <Button type="button" variant="ghost" size="icon" className="size-10" aria-label="Remove new shop" onClick={() => change(session.rows.filter((r) => r.key !== row.key))}>
-                          <Trash2 aria-hidden="true" />
+                        <Button type="button" variant="ghost" size="icon" className="size-10" aria-label="Move down" disabled={i === session.rows.length - 1} onClick={() => move(1)}>
+                          <ArrowDown aria-hidden="true" />
                         </Button>
-                      )}
+                        {row.id ? (
+                          <Button type="button" variant="ghost" size="icon" className="size-10" aria-label={row.hidden ? "Show to customers" : "Hide from customers"} title={row.hidden ? "Show to customers" : "Hide from customers"} onClick={() => set({ hidden: !row.hidden })}>
+                            {row.hidden ? <EyeOff aria-hidden="true" /> : <Eye aria-hidden="true" />}
+                          </Button>
+                        ) : (
+                          <Button type="button" variant="ghost" size="icon" className="size-10" aria-label="Remove new shop" onClick={() => change(session.rows.filter((r) => r.key !== row.key))}>
+                            <Trash2 aria-hidden="true" />
+                          </Button>
+                        )}
+                      </div>
                     </div>
-                  </div>
-                  <div className="grid gap-3 sm:grid-cols-2">
-                    <Labelled label="Shop name" value={row.name} maxLength={60} required onChange={(e) => set({ name: e.target.value })} />
-                    <Labelled label="Town or area" value={row.area} maxLength={60} onChange={(e) => set({ area: e.target.value })} />
-                  </div>
-                  <Labelled label="Address" type="url" value={row.url} required placeholder="https://name.shares.zrok.io" onChange={(e) => set({ url: e.target.value })} />
-                </fieldset>
-              );
-            })}
+                    <div className="grid gap-3 sm:grid-cols-2">
+                      <Labelled label="Shop name" value={row.name} maxLength={60} required onChange={(e) => set({ name: e.target.value })} />
+                      <Labelled label="Town or area" value={row.area} maxLength={60} onChange={(e) => set({ area: e.target.value })} />
+                    </div>
+                    <Labelled label="Address" type="url" value={row.url} required placeholder="https://name.shares.zrok.io" onChange={(e) => set({ url: e.target.value })} />
+                  </fieldset>
+                );
+              })}
 
-            <Button type="button" variant="outline" className="h-11 self-start" disabled={busy} onClick={() => change([...session.rows, { key: crypto.randomUUID(), id: "", name: "", area: "", url: "" }])}>
-              <Plus data-icon="inline-start" aria-hidden="true" />
-              Add shop
-            </Button>
-            {message}
-            <Button type="submit" size="lg" disabled={busy || fingerprint(session.rows) === session.saved}>
-              {busy ? "Saving…" : "Save changes"}
-            </Button>
-          </form>
+              <Button type="button" variant="outline" className="h-11 self-start" disabled={busy} onClick={() => change([...session.rows, { key: crypto.randomUUID(), id: "", name: "", area: "", url: "" }])}>
+                <Plus data-icon="inline-start" aria-hidden="true" />
+                Add shop
+              </Button>
+              {message}
+              <Button type="submit" size="lg" disabled={busy || fingerprint(session.rows) === session.saved}>
+                {busy ? "Saving…" : "Save changes"}
+              </Button>
+            </form>
+          </>
         )}
       </main>
     </div>

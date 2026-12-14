@@ -1,4 +1,5 @@
 // Self-check for the shop list rules and /api/shops. Run: bun run web/shop-list.check.ts
+import { handleRequests, MAX_REQUESTS } from "../api/_requests";
 import { handleShops, type Store } from "../api/_shops";
 import { newShopId, readShopList } from "./shop-list";
 import { SHOPS } from "./shops";
@@ -12,6 +13,7 @@ for (const url of ["http://a.shares.zrok.io", "https://evil.example", "https://a
 console.assert(typeof readShopList([good, good]) === "string", "refuses a repeated ID");
 console.assert(typeof readShopList([good], ["a", "b"]) === "string", "refuses dropping a published shop");
 console.assert(newShopId("Shop A", "Town", ["shop-a-town"]) === "shop-a-town-2", "makes a free ID");
+console.assert(newShopId("Peña Café", "", []) === "pena-cafe", "drops accents");
 
 let saved: { text: string; version: string } | null = null;
 const store: Store = {
@@ -38,4 +40,34 @@ console.assert((await call("PUT", password, { shops: [], version: null })).statu
 const first = await call("PUT", password, { shops: [...SHOPS, good], version: null });
 console.assert(first.status === 200 && (await call("GET")).shops.length === SHOPS.length + 1, "saves");
 console.assert((await call("PUT", password, { shops: first.shops, version: null })).status === 409, "a stale version is refused");
+// Requests: anyone may ask, only the admin may look or dismiss, and the shop list is never touched.
+let asked: { text: string; version: string } | null = null;
+let writes = 0;
+const requests: Store = {
+  read: async () => asked,
+  write: async (text, version) => (version === (asked?.version ?? null) ? (asked = { text, version: `r${++writes}` }).version : false),
+};
+const ask = async (method: string, sent?: string, body?: object, query = "") => {
+  const res = await handleRequests(
+    new Request(`http://site/api/requests${query}`, { method, headers: sent === undefined ? {} : { authorization: `Bearer ${encodeURIComponent(sent)}` }, body: body && JSON.stringify(body) }),
+    store,
+    requests,
+    password,
+    0
+  );
+  return { status: res.status, body: await res.json() };
+};
+const listBefore = saved;
+const asking = { name: "New", area: "Town", url: "https://new-one.shares.zrok.io" };
+console.assert((await ask("POST", undefined, { ...asking, url: "https://evil.example" })).status === 400, "only zrok addresses can ask");
+console.assert((await ask("POST", undefined, asking)).body.status === "pending", "takes a request");
+console.assert((await ask("POST", undefined, { ...asking, name: "New name" })).body.status === "pending", "asking again replaces it");
+console.assert((await ask("GET")).status === 401 && (await ask("DELETE")).status === 401, "requests are private");
+const pending = (await ask("GET", password)).body.requests;
+console.assert(pending.length === 1 && pending[0].name === "New name", "lists it once");
+console.assert((await ask("POST", undefined, { ...asking, url: good.url })).body.status === "listed", "a listed shop is told so");
+for (let n = 1; n < MAX_REQUESTS; n++) await ask("POST", undefined, { ...asking, url: `https://n${n}.shares.zrok.io` });
+console.assert((await ask("POST", undefined, { ...asking, url: "https://one-more.shares.zrok.io" })).status === 429, "holds only so many");
+console.assert((await ask("DELETE", password, undefined, `?url=${encodeURIComponent(asking.url)}`)).body.requests.length === MAX_REQUESTS - 1, "dismisses");
+console.assert(saved === listBefore, "the shop list is untouched");
 console.log("shop-list ok");
