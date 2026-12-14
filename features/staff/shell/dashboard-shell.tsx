@@ -27,11 +27,11 @@ function SideTip({ label, show, children }: { label: string; show: boolean; chil
   );
 }
 
-export function DashboardShell({ nav, navLabel, navTitle, home, crumb, actions, toggles, signOutLabel, onSignOut, children }: {
+export function DashboardShell({ nav, navLabel, brand, home, crumb, actions, toggles, signOutLabel, onSignOut, children }: {
   nav: NavItem[];
   navLabel: string;
-  /** Names what the links are about, above them. */
-  navTitle?: string;
+  /** In place of the logo at the top of the sidebar. */
+  brand?: ReactNode;
   home: string;
   crumb: ReactNode;
   /** Beside the breadcrumb, at the right of the header. */
@@ -65,9 +65,13 @@ export function DashboardShell({ nav, navLabel, navTitle, home, crumb, actions, 
           )}
         >
           <div className={cn("flex h-14 items-center justify-between gap-2 px-4", collapsed && "md:justify-center md:px-0")}>
-            <Link href={home} className={cn("flex items-center overflow-hidden", collapsed && "md:hidden")}>
-              <LibrePrintLogo size={24} showText />
-            </Link>
+            {brand ? (
+              <div className={cn("min-w-0 flex-1", collapsed && "md:hidden")}>{brand}</div>
+            ) : (
+              <Link href={home} className={cn("flex items-center overflow-hidden", collapsed && "md:hidden")}>
+                <LibrePrintLogo size={24} showText />
+              </Link>
+            )}
             <SideTip label="Expand sidebar" show={collapsed}>
               <Button
                 variant="ghost"
@@ -83,7 +87,6 @@ export function DashboardShell({ nav, navLabel, navTitle, home, crumb, actions, 
           </div>
 
           <nav className="flex flex-1 flex-col gap-1 px-3 py-3" aria-label={navLabel}>
-            {navTitle && <p className={cn("truncate px-4 pb-1 text-xs font-semibold text-muted-foreground", label)}>{navTitle}</p>}
             {nav.map(({ title, href, icon: Icon, exact, badge }) => {
               const path = href.split("?")[0];
               const active = exact ? pathname === path : pathname.startsWith(path);
