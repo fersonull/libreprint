@@ -68,7 +68,7 @@ The desktop icon opens a numbered menu. The same actions work as commands in any
 | `libreprint update` | download the newest version from `main` |
 | `libreprint password` / `link` | change the staff password or public link name |
 | `libreprint shop` | ask for the shop to be listed on the customer site |
-| `libreprint remove` | ask for the shop to be removed from the site, then uninstall |
+| `libreprint remove` | ask for the shop to be taken off the customer site; nothing is uninstalled |
 | `libreprint autostart on` / `off` | start when signing in to Windows |
 | `libreprint uninstall` | remove the command and shortcuts, keeping documents |
 

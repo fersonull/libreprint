@@ -395,9 +395,9 @@ function Request-Removal {
     Bad "Could not send the request: $($_.Exception.Message)"
     return
   }
-  if ($answer.status -eq "not-listed") { Good "This shop is not on the customer site." }
-  else { Good "Request sent. The shop is removed once the site manager approves it." }
-  Uninstall-Shop
+  if ($answer.status -eq "not-listed") { Good "This shop is not on the customer site."; return }
+  Good "Request sent. The shop stays listed until the site manager approves it."
+  Say "Nothing on this computer changes, and your shop keeps running."
 }
 
 # --- Shortcuts and the global command ----------------------------------------
@@ -407,7 +407,7 @@ function Install-Command {
   $script = Join-Path $PSScriptRoot "libreprint.ps1"
   # Written with the variable so a user name with accents survives the batch file.
   $shown = $script.Replace($env:USERPROFILE, "%USERPROFILE%")
-  [IO.File]::WriteAllText((Join-Path $bin "libreprint.cmd"), "@echo off`r`npowershell -NoProfile -ExecutionPolicy Bypass -File `"$shown`" %*`r`n")
+  [IO.File]::WriteAllText((Join-Path $bin "libreprint.cmd"), "@echo off`r`npowershell -NoProfile -ExecutionPolicy Bypass -File `"$shown`" %*$ShimEnd`r`n")
   Copy-Item (Get-ShimPath) (Get-AliasPath) -Force
   $other = Get-Command libreprint -ErrorAction SilentlyContinue | Where-Object { $_.Source -and -not $_.Source.StartsWith($bin) } | Select-Object -First 1
   if ($other) { Note "Another 'libreprint' command exists at $($other.Source). Remove it to avoid confusion." }
@@ -425,12 +425,23 @@ function New-Shortcut($path, $target, $arguments, $windowStyle = 1) {
   $link.WindowStyle = $windowStyle
   $link.Save()
 }
+# After the command's line in the .cmd files. cmd goes back to the file for the next line, and uninstall
+# has deleted it by then; "(goto)" drops out without reading, and only in that case.
+$ShimEnd = ' & if not exist "%~f0" (goto) 2>nul'
 function Get-ShimPath { Join-Path $LpHome "bin\libreprint.cmd" }
 # "lbp" is the same command, typed short. Not "lp": PowerShell already uses that for the printer.
 function Get-AliasPath { Join-Path $LpHome "bin\lbp.cmd" }
-# Copied from the long one, so both always run the same script. Also gives it to shops installed earlier.
-function Add-Alias {
-  if ((Test-Path (Get-ShimPath)) -and -not (Test-Path (Get-AliasPath))) { Copy-Item (Get-ShimPath) (Get-AliasPath) }
+# Brings the commands of shops installed earlier up to date: the line ending above, and the short name.
+# Safe while one is running: cmd carries on at the added part, which does nothing while the file exists.
+function Update-Shims {
+  if (-not (Test-Path (Get-ShimPath))) { return }
+  foreach ($shim in @((Get-ShimPath), (Get-AliasPath))) {
+    if (-not (Test-Path $shim)) { continue }
+    $text = [IO.File]::ReadAllText($shim)
+    if ($text.EndsWith("%*`r`n")) { [IO.File]::WriteAllText($shim, $text.Substring(0, $text.Length - 2) + "$ShimEnd`r`n") }
+  }
+  # Copied from the long one, so both always run the same script.
+  if (-not (Test-Path (Get-AliasPath))) { Copy-Item (Get-ShimPath) (Get-AliasPath) }
 }
 function Get-StartupLink { Join-Path ([Environment]::GetFolderPath("Startup")) "libreprint.lnk" }
 function Get-DesktopLink { Join-Path ([Environment]::GetFolderPath("Desktop")) "libreprint.lnk" }
@@ -448,7 +459,8 @@ function Set-Autostart($on) {
 function Uninstall-Shop {
   Title "Remove libreprint's command and shortcuts"
   Say "Your documents, password and app folder are kept: $AppDir"
-  if (-not (Confirm-Yes "Continue?" $false)) { return }
+  Say "This does not take the shop off the customer site. For that, first run: libreprint remove"
+  if (-not (Confirm-Yes "Close the shop and remove the command and shortcuts from this computer?" $false)) { return }
   Stop-Shop
   foreach ($link in @((Get-StartupLink), (Get-DesktopLink))) {
     if (Test-Path $link) { Remove-Item $link }
@@ -458,7 +470,7 @@ function Uninstall-Shop {
   [Environment]::SetEnvironmentVariable("Path", (($path -split ";" | Where-Object { $_ -and $_ -ne $bin }) -join ";"), "User")
   foreach ($shim in @((Get-ShimPath), (Get-AliasPath))) { if (Test-Path $shim) { Remove-Item $shim } }
   Say "To erase documents and order history too, delete the folder $AppDir. That cannot be undone."
-  Good "Removed. To use it again: powershell -ExecutionPolicy Bypass -File `"$PSScriptRoot\libreprint.ps1`" setup"
+  Good "The command and shortcuts are gone from this computer. To get them back: powershell -ExecutionPolicy Bypass -File `"$PSScriptRoot\libreprint.ps1`" setup"
 }
 
 # --- First-time setup --------------------------------------------------------
@@ -546,7 +558,7 @@ function Show-Help {
     "libreprint password        change the staff password",
     "libreprint link            change this shop's public link name",
     "libreprint shop            ask to be listed on the customer site",
-    "libreprint remove          ask to be removed from the site, then uninstall",
+    "libreprint remove          ask to be taken off the customer site (nothing is uninstalled)",
     "libreprint autostart on    start by itself at sign-in (or: autostart off)",
     "libreprint setup           run first-time setup again",
     "libreprint uninstall       remove the command and shortcuts (keeps documents)"
@@ -599,5 +611,5 @@ function Show-Menu {
 }
 
 if ($Command -eq "__lib") { return }  # tests load the functions only
-Add-Alias
+Update-Shims
 if ($Command) { Invoke-ShopCommand $Command $Option } else { Show-Menu }
