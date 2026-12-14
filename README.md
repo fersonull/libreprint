@@ -61,8 +61,8 @@ The desktop icon opens a numbered menu. The same actions work as commands in any
 
 | Command | What it does |
 |---|---|
-| `libreprint start` / `stop` / `restart` | open or close the shop |
-| `libreprint status` | is it running, and can customers reach it |
+| `libreprint start` / `stop` / `restart` | open or close the shop (`lbp` is short for `libreprint`) |
+| `libreprint status` | is it running, can customers reach it, and is it listed |
 | `libreprint doctor` | check everything and say how to fix each problem |
 | `libreprint logs` | recent server and link messages |
 | `libreprint update` | download the newest version from `main` |
