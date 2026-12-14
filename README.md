@@ -67,11 +67,11 @@ The desktop icon opens a numbered menu. The same actions work as commands in any
 | `libreprint logs` | recent server and link messages |
 | `libreprint update` | download the newest version from `main` |
 | `libreprint password` / `link` | change the staff password or public link name |
-| `libreprint shop` | print the entry to add to `web/shops.ts` |
+| `libreprint shop` | print the details the site manager needs to list the shop |
 | `libreprint autostart on` / `off` | start when signing in to Windows |
 | `libreprint uninstall` | remove the command and shortcuts, keeping documents |
 
-A new shop appears on the customer site only after its entry is added to `web/shops.ts` and pushed.
+A new shop appears on the customer site once the site manager adds it at `/admin`.
 
 ### Daily start (shop PC)
 
@@ -87,9 +87,10 @@ It opens the staff dashboard and prints the staff, shop Wi-Fi and customer addre
 
 `web/` is a static site customers can open without being on the shop's Wi-Fi. It talks to each shop's app straight from the browser; files are still saved only on the shop computer.
 
-1. List your shops in `web/shops.ts`, using each shop's zrok address.
-2. Deploy the repository to Vercel; `vercel.json` already builds only the site. Or run `bun scripts/build-site.ts` and host `web/out` anywhere.
-3. On each shop computer set `SITE_ORIGIN` in `.env.local` to the site's address, such as `https://your-site.vercel.app`, then run the start script again.
+1. Put your first shop in `web/shops.ts`, using its zrok address.
+2. Deploy the repository to Vercel; `vercel.json` already builds only the site. Or run `bun scripts/build-site.ts` and host `web/out` anywhere (without the shop manager).
+3. To manage shops at `/admin`: in the Vercel project, create a **private** Blob store and connect it, add an `ADMIN_PASSWORD` environment variable of at least 16 random characters, and redeploy. Whoever has that password decides where customers' documents are sent.
+4. On each shop computer set `SITE_ORIGIN` in `.env.local` to the site's address, such as `https://your-site.vercel.app`, then run the start script again.
 
 See [the design](docs/multi-shop-design.md).
 

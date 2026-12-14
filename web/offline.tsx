@@ -6,13 +6,13 @@ import { UnpluggedPrinter } from "@/shared/components/illustrations";
 import { Button } from "@/shared/components/ui/button";
 import { useI18n } from "@/shared/lib/i18n";
 import { useShop } from "@/shared/lib/shop";
-import { ALL_SHOPS } from "./shop";
+import { useShopList } from "./shop";
 
 /** Shown in place of a page that needs the shop when the shop can't be reached. */
 export function ShopOffline() {
   const { t } = useI18n();
   const shop = useShop();
-  const name = ALL_SHOPS.find((s) => s.id === shop.id)?.name;
+  const name = useShopList().all.find((s) => s.id === shop.id)?.name;
 
   return (
     // Fills exactly what is left under the header, so a phone has nothing to scroll; it only scrolls

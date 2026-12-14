@@ -4,9 +4,10 @@ import { Suspense, useCallback, useEffect, useState, useSyncExternalStore, type 
 import { useRouter, useSearchParams } from "next/navigation";
 import { UploadSkeleton } from "@/shared/components/skeletons";
 import { OWN_SHOP, ShopProvider, shopFetch, type Shop } from "@/shared/lib/shop";
+import { isShopList, type ShopEntry } from "./shop-list";
 import { SHOPS } from "./shops";
 
-const toShop = ({ id, url }: (typeof SHOPS)[number]): Shop => ({
+const toShop = ({ id, url }: ShopEntry): Shop => ({
   id,
   base: url.replace(/\/+$/, ""),
   ticketHref: (codeOrId) => `/ticket?${new URLSearchParams({ shop: id, code: codeOrId })}`,
@@ -17,8 +18,73 @@ const toShop = ({ id, url }: (typeof SHOPS)[number]): Shop => ({
   worker: { url: `/sw.js?shop=${id}`, scope: `/n/${id}/` },
 });
 
-// Built once, so a shop keeps the same identity between renders.
-export const ALL_SHOPS = SHOPS.map((entry) => ({ ...entry, shop: toShop(entry) }));
+// Made once per address, so a shop keeps the same identity between renders and list updates.
+const made = new Map<string, Shop>();
+export function shopFor(entry: ShopEntry) {
+  const key = `${entry.id} ${entry.url}`;
+  let shop = made.get(key);
+  if (!shop) made.set(key, (shop = toShop(entry)));
+  return shop;
+}
+
+/** `all` includes hidden shops, which old tickets still need; `asked` once the server has answered or failed. */
+type ShopList = { all: (ShopEntry & { shop: Shop })[]; asked: boolean };
+const toList = (entries: ShopEntry[], asked: boolean): ShopList => ({ all: entries.map((e) => ({ ...e, shop: shopFor(e) })), asked });
+
+const SAVED_LIST = "libreprint:shops";
+const BUILT_IN = toList(SHOPS, false);
+let current: ShopList | null = null;
+let entries = SHOPS;
+const listeners = new Set<() => void>();
+
+// The last list this device fetched, so it works while the server can't be reached.
+function read(): ShopList {
+  if (current) return current;
+  try {
+    const saved = JSON.parse(localStorage.getItem(SAVED_LIST) ?? "null");
+    if (isShopList(saved)) entries = saved;
+  } catch {}
+  return (current = toList(entries, false));
+}
+
+let asking = false;
+export function refreshShops() {
+  if (asking) return;
+  asking = true;
+  read();
+  // Never the browser's copy, which could show a shop that was just hidden.
+  fetch("/api/shops", { cache: "no-store", signal: AbortSignal.timeout(6000) })
+    .then((res) => (res.ok ? res.json() : null))
+    .then((data) => {
+      if (!isShopList(data?.shops) || JSON.stringify(data.shops) === JSON.stringify(entries)) return false;
+      entries = data.shops;
+      try {
+        localStorage.setItem(SAVED_LIST, JSON.stringify(entries));
+      } catch {}
+      return true;
+    })
+    .catch(() => false)
+    .then((changed) => {
+      asking = false;
+      if (!changed && current?.asked) return;
+      current = toList(entries, true);
+      listeners.forEach((l) => l());
+    });
+}
+
+function subscribe(listener: () => void) {
+  listeners.add(listener);
+  refreshShops();
+  return () => {
+    listeners.delete(listener);
+  };
+}
+
+/** The shop list, fetched from the server and kept up to date by whoever polls it. */
+export function useShopList() {
+  const { all, asked } = useSyncExternalStore(subscribe, read, () => BUILT_IN);
+  return { all, visible: all.filter((s) => !s.hidden), asked };
+}
 
 const LAST_SHOP = "libreprint:last-shop";
 
@@ -49,26 +115,30 @@ export function rememberShop(id: string) {
 function Gate({ children }: { children: (shop: Shop) => ReactNode }) {
   const router = useRouter();
   const id = useSearchParams().get("shop");
-  const found = ALL_SHOPS.find((s) => s.id === id) ?? (!id && ALL_SHOPS.length === 1 ? ALL_SHOPS[0] : undefined);
+  const { all, visible, asked } = useShopList();
+  const found = all.find((s) => s.id === id) ?? (!id && visible.length === 1 ? visible[0] : undefined);
 
+  // Not before the server has answered: the link may name a shop added since this device last looked.
   useEffect(() => {
-    if (!found) router.replace("/");
-  }, [found, router]);
+    if (!found && asked) router.replace("/");
+  }, [found, asked, router]);
 
-  return found ? <ShopProvider value={found.shop}>{children(found.shop)}</ShopProvider> : null;
+  return found ? <ShopProvider value={found.shop}>{children(found.shop)}</ShopProvider> : <Waiting />;
+}
+
+function Waiting() {
+  return (
+    <main className="mx-auto w-full max-w-2xl px-4 pt-24 sm:px-6">
+      <UploadSkeleton />
+    </main>
+  );
 }
 
 /** Renders a customer page for the shop named in ?shop=. */
 export function ForShop({ children }: { children: (shop: Shop) => ReactNode }) {
   return (
     // What the exported HTML shows until the script has read ?shop=.
-    <Suspense
-      fallback={
-        <main className="mx-auto w-full max-w-2xl px-4 pt-24 sm:px-6">
-          <UploadSkeleton />
-        </main>
-      }
-    >
+    <Suspense fallback={<Waiting />}>
       <Gate>{children}</Gate>
     </Suspense>
   );
@@ -78,7 +148,7 @@ const NO_SHOP: Shop = { ...OWN_SHOP, uploadHref: "/", noShop: true };
 
 function KeepShop({ children }: { children: ReactNode }) {
   const id = useSearchParams().get("shop");
-  const found = ALL_SHOPS.find((s) => s.id === id);
+  const found = useShopList().all.find((s) => s.id === id);
   return <ShopProvider value={found?.shop ?? NO_SHOP}>{children}</ShopProvider>;
 }
 
@@ -91,7 +161,7 @@ export function ForAnyShop({ children }: { children: ReactNode }) {
   );
 }
 
-// Not a WebSocket: the list is a static file, and zrok's warning page answers any browser WebSocket to
+// Not a WebSocket: the list comes from a serverless function, and zrok's warning page answers any browser WebSocket to
 // a shop, because the handshake cannot carry the header that skips it. So the page asks again.
 function useWhileVisible(tick: () => void, ms: number) {
   useEffect(() => {
@@ -107,17 +177,9 @@ function useWhileVisible(tick: () => void, ms: number) {
   }, [tick, ms]);
 }
 
-/** Reloads when a newer shop list has been deployed. Only for a page with nothing typed into it. */
+/** Keeps the shop list current while a page showing it is open. */
 export function useNewShops() {
-  const check = useCallback(() => {
-    fetch("/shops.json", { cache: "no-store" })
-      .then((res) => (res.ok ? res.json() : null))
-      .then((list) => {
-        if (list && JSON.stringify(list) !== JSON.stringify(SHOPS)) location.reload();
-      })
-      .catch(() => {});
-  }, []);
-  useWhileVisible(check, 30_000);
+  useWhileVisible(refreshShops, 30_000);
 }
 
 /**

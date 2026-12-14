@@ -133,21 +133,19 @@ function Test-Libreprint($url, $headers = @{}) {
     return ($res.StatusCode -eq 200 -and $res.Content -match "libreprint")
   } catch { return $false }
 }
+function Get-SiteUrl {
+  $origin = Get-EnvValue "SITE_ORIGIN"
+  if (-not $origin) { $origin = $SiteUrl }
+  return $origin.TrimEnd("/")
+}
+# The published shop list as text. The one that came with the app covers a computer that is offline.
 function Get-ShopList {
+  try { return (Invoke-WebRequest "$(Get-SiteUrl)/api/shops" -UseBasicParsing -TimeoutSec 8).Content } catch {}
   $file = Join-Path $AppDir "web\shops.ts"
   if (Test-Path $file) { return (Get-Content $file -Raw) }
   return ""
 }
 function Test-Listed($name) { return (Get-ShopList) -match [regex]::Escape("//$name.shares.zrok.io") }
-function New-ShopId($shopName, $area) {
-  $base = ("$shopName $area".ToLower() -replace "[^a-z0-9]+", "-").Trim("-")
-  if (-not $base) { $base = "shop" }
-  $taken = @([regex]::Matches((Get-ShopList), 'id:\s*"([^"]+)"') | ForEach-Object { $_.Groups[1].Value })
-  $id = $base
-  $n = 2
-  while ($taken -contains $id) { $id = "$base-$n"; $n++ }
-  return $id
-}
 
 # --- Running processes -------------------------------------------------------
 # Only windows and links that this command (or scripts\start.ps1) started for this port.
@@ -251,7 +249,7 @@ function Invoke-Doctor {
     else { Add-Fault "The running app was built without the customer site address" "libreprint restart" }
   }
   if (Test-Listed $name) { Good "Listed on the customer site" }
-  else { Add-Fault "Not in the customer site's shop list yet" "run 'libreprint shop', send it to whoever manages the site, then 'libreprint update'" }
+  else { Add-Fault "Not in the customer site's shop list yet" "run 'libreprint shop' and send it to whoever manages the site" }
 
   Write-Host ""
   if ($script:problems) { Say "$($script:problems) thing(s) to fix. If stuck, send a photo of this screen for help." Yellow }
@@ -346,18 +344,15 @@ function Show-ShopEntry {
   if (-not $shopName) { $shopName = Ask "Shop name" "libreprint" }
   $area = "$($config.area)"
   $entry = @(
-    "  {",
-    "    id: `"$(New-ShopId $shopName $area)`",",
-    "    name: `"$shopName`",",
-    "    area: `"$area`",",
-    "    url: `"https://$name.shares.zrok.io`",",
-    "  },"
+    "Shop name: $shopName",
+    "Town or area: $area",
+    "Address: https://$name.shares.zrok.io"
   ) -join "`r`n"
   Title "Send this to whoever manages the customer site (it is copied too; just paste):"
   Write-Host $entry
   try { Set-Clipboard -Value $entry } catch {}
   Write-Host ""
-  Say "Once they publish it, run: libreprint update"
+  Say "They add it at $(Get-SiteUrl)/admin, and customers see it within a minute."
 }
 
 # --- Shortcuts and the global command ----------------------------------------
@@ -497,7 +492,7 @@ function Show-Help {
     "libreprint update          get the newest version",
     "libreprint password        change the staff password",
     "libreprint link            change this shop's public link name",
-    "libreprint shop            the entry to send to the customer site manager",
+    "libreprint shop            the details to send to the customer site manager",
     "libreprint autostart on    start by itself at sign-in (or: autostart off)",
     "libreprint setup           run first-time setup again",
     "libreprint uninstall       remove the command and shortcuts (keeps documents)"

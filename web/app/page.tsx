@@ -9,9 +9,11 @@ import { Button } from "@/shared/components/ui/button";
 import { Skeleton } from "@/shared/components/ui/skeleton";
 import { useI18n } from "@/shared/lib/i18n";
 import { PullToRefresh } from "../pull-to-refresh";
-import { ALL_SHOPS, useLastShop, useNewShops, useOnline } from "../shop";
+import { useLastShop, useNewShops, useOnline, useShopList } from "../shop";
+import type { ShopEntry } from "../shop-list";
+import type { Shop } from "@/shared/lib/shop";
 
-function ShopRow({ name, area, shop, lastUsed, ready }: (typeof ALL_SHOPS)[number] & { lastUsed: boolean; ready: boolean }) {
+function ShopRow({ name, area, shop, lastUsed, ready }: ShopEntry & { shop: Shop; lastUsed: boolean; ready: boolean }) {
   const { t } = useI18n();
   const { online, recheck } = useOnline(shop, true);
 
@@ -62,7 +64,8 @@ export default function Page() {
   const { t } = useI18n();
   const last = useLastShop();
   useNewShops();
-  const shops = [...ALL_SHOPS].sort((a, b) => Number(b.id === last) - Number(a.id === last));
+  const { visible, asked } = useShopList();
+  const shops = [...visible].sort((a, b) => Number(b.id === last) - Number(a.id === last));
 
   return (
     <div className="mx-auto min-h-dvh w-full max-w-2xl px-4 pb-12 text-foreground sm:px-6">
@@ -77,7 +80,7 @@ export default function Page() {
       </header>
       <main className="pt-8">
         <h1 className="mb-6 text-[22px] font-[650] tracking-[-0.02em]">{t("shop_choose")}</h1>
-        {shops.length === 0 && <EmptyState art={UnpluggedPrinter} title={t("shop_none")} className="rounded-xl bg-card py-14" />}
+        {shops.length === 0 && asked && <EmptyState art={UnpluggedPrinter} title={t("shop_none")} className="rounded-xl bg-card py-14" />}
         <ul className="flex flex-col gap-3">
           {shops.map((entry) => (
             <ShopRow key={entry.id} {...entry} lastUsed={entry.id === last} ready={last !== undefined} />
