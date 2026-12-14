@@ -1,6 +1,6 @@
 // The customer site's shop list, kept in a private Vercel Blob store (BLOB_READ_WRITE_TOKEN).
 import { BlobPreconditionFailedError, get, put } from "@vercel/blob";
-import { handleShops, type Store } from "./_shops";
+import { handleShops, type Store } from "./_shops.js";
 
 const PATH = "shops.json";
 

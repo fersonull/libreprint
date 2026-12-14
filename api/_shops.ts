@@ -1,7 +1,8 @@
 // What /api/shops does, apart from where the list is stored. Files starting with "_" are not routes.
+// Vercel runs these as plain ES modules: relative imports need their ".js".
 import { createHash, timingSafeEqual } from "node:crypto";
-import { readShopList, type ShopEntry } from "../web/shop-list";
-import { SHOPS } from "../web/shops";
+import { readShopList, type ShopEntry } from "../web/shop-list.js";
+import { SHOPS } from "../web/shops.js";
 
 export type Store = {
   read(): Promise<{ text: string; version: string } | null>;
