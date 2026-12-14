@@ -366,6 +366,22 @@ function Show-ShopEntry {
   Say "They add it at $(Get-SiteUrl)/admin, and customers see it within a minute."
 }
 
+function Request-Removal {
+  Title "Remove this shop from the customer site"
+  $name = Get-ZrokName
+  if (-not (Confirm-Yes "Ask for this shop to be removed from the customer site?" $false)) { return }
+  $body = @{ remove = $true; url = "https://$name.shares.zrok.io" } | ConvertTo-Json -Compress
+  try {
+    $answer = Invoke-RestMethod "$(Get-SiteUrl)/api/requests" -Method Post -ContentType "application/json" -Body $body -TimeoutSec 15
+  } catch {
+    Bad "Could not send the request: $($_.Exception.Message)"
+    return
+  }
+  if ($answer.status -eq "not-listed") { Good "This shop is not on the customer site." }
+  else { Good "Request sent. The shop is removed once the site manager approves it." }
+  Uninstall-Shop
+}
+
 # --- Shortcuts and the global command ----------------------------------------
 function Install-Command {
   $bin = Join-Path $LpHome "bin"
@@ -416,6 +432,7 @@ function Uninstall-Shop {
   $path = "$([Environment]::GetEnvironmentVariable("Path", "User"))"
   [Environment]::SetEnvironmentVariable("Path", (($path -split ";" | Where-Object { $_ -and $_ -ne $bin }) -join ";"), "User")
   if (Test-Path (Get-ShimPath)) { Remove-Item (Get-ShimPath) }
+  Say "To erase documents and order history too, delete the folder $AppDir. That cannot be undone."
   Good "Removed. To use it again: powershell -ExecutionPolicy Bypass -File `"$PSScriptRoot\libreprint.ps1`" setup"
 }
 
@@ -504,6 +521,7 @@ function Show-Help {
     "libreprint password        change the staff password",
     "libreprint link            change this shop's public link name",
     "libreprint shop            ask to be listed on the customer site",
+    "libreprint remove          ask to be removed from the site, then uninstall",
     "libreprint autostart on    start by itself at sign-in (or: autostart off)",
     "libreprint setup           run first-time setup again",
     "libreprint uninstall       remove the command and shortcuts (keeps documents)"
@@ -523,6 +541,7 @@ function Invoke-ShopCommand($name, $option) {
     "password" { Set-Password; Say "Run 'libreprint restart' to use it." }
     "link" { if (Set-LinkName) { Say "Run 'libreprint restart', then 'libreprint shop'." } }
     "shop" { Show-ShopEntry }
+    "remove" { Request-Removal }
     "autostart" {
       if ($option -eq "on") { Set-Autostart $true }
       elseif ($option -eq "off") { Set-Autostart $false }

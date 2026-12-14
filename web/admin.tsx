@@ -3,21 +3,23 @@
 // The shop manager at /admin. The server checks the password on every request; nothing here is trusted.
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { ArrowDown, ArrowUp, Eye, EyeOff, Plus, Trash2 } from "lucide-react";
+import { ConfirmDialog } from "@/shared/components/confirm-dialog";
 import { LibrePrintLogo } from "@/shared/components/logo";
 import { Button } from "@/shared/components/ui/button";
 import { Input } from "@/shared/components/ui/input";
 import { isShopList, newShopId, readShopList, type ShopEntry, type ShopRequest } from "./shop-list";
 import { shopFor, useOnline, useWhileVisible } from "./shop";
+import { SHOPS } from "./shops";
 
 /** `key` is stable while editing; a new shop has no id until it is saved. */
 type Row = ShopEntry & { key: string };
-type Session = { password: string; version: string | null; saved: string; rows: Row[] };
+type Session = { password: string; version: string | null; saved: string; rows: Row[]; deleted: string[] };
 
 const toRows = (shops: ShopEntry[]): Row[] => shops.map((s) => ({ ...s, key: s.id }));
 const fingerprint = (rows: Row[]) => JSON.stringify(rows.map((r) => [r.id, r.name, r.area, r.url, !!r.hidden]));
 const open = (password: string, shops: ShopEntry[], version: string | null): Session => {
   const rows = toRows(shops);
-  return { password, version, rows, saved: fingerprint(rows) };
+  return { password, version, rows, saved: fingerprint(rows), deleted: [] };
 };
 
 const UNREACHABLE = "Couldn't reach the server. Try again.";
@@ -61,8 +63,8 @@ function Labelled({ label, ...input }: { label: string } & React.ComponentProps<
   );
 }
 
-/** Shops that asked to be listed. Adding one only puts it in the form; saving publishes it. */
-function Requests({ password, saved, inForm, onAdd }: { password: string; saved: string; inForm: string[]; onAdd: (request: ShopRequest) => void }) {
+/** Shops asking to be listed or removed. Acting on one only changes the form; saving publishes it. */
+function Requests({ password, saved, inForm, onAdd, onDelete }: { password: string; saved: string; inForm: string[]; onAdd: (request: ShopRequest) => void; onDelete: (url: string) => void }) {
   const [requests, setRequests] = useState<ShopRequest[]>([]);
   const [error, setError] = useState("");
 
@@ -82,16 +84,23 @@ function Requests({ password, saved, inForm, onAdd }: { password: string; saved:
   useEffect(() => ask(), [ask, saved]);
   useWhileVisible(ask, 30_000);
 
-  const waiting = requests.filter((r) => !inForm.includes(r.url));
+  // One already added to or deleted from the form is dealt with.
+  const waiting = requests.filter((r) => inForm.includes(r.url) === !!r.remove);
   if (!error && waiting.length === 0) return null;
+  const groups = [
+    { title: "Waiting to be listed", list: waiting.filter((r) => !r.remove) },
+    { title: "Asking to be removed", list: waiting.filter((r) => r.remove) },
+  ].filter((group) => group.list.length > 0);
 
   return (
-    <section aria-labelledby="waiting-heading" className="mb-8 flex flex-col gap-3">
-      <h2 id="waiting-heading" className="text-sm font-semibold">
-        Waiting to be listed <span className="font-normal text-muted-foreground">· {waiting.length}</span>
-      </h2>
+    <div className="mb-8 flex flex-col gap-6">
       {error && <p role="alert" className="text-sm text-destructive">Couldn&apos;t load requests. {error}</p>}
-      {waiting.map((r) => (
+      {groups.map(({ title, list }) => (
+    <section key={title} aria-label={title} className="flex flex-col gap-3">
+      <h2 className="text-sm font-semibold">
+        {title} <span className="font-normal text-muted-foreground">· {list.length}</span>
+      </h2>
+      {list.map((r) => (
         <div key={r.url} className="flex flex-wrap items-center gap-3 rounded-xl bg-card px-5 py-4">
           <div className="min-w-0 flex-1 basis-48">
             <p className="text-[15px] font-semibold break-words">{r.name}</p>
@@ -101,15 +110,23 @@ function Requests({ password, saved, inForm, onAdd }: { password: string; saved:
           </div>
           <div className="flex gap-2">
             <Button type="button" variant="ghost" className="h-11" onClick={() => ask("DELETE", `?url=${encodeURIComponent(r.url)}`)}>
-              Dismiss
+              {r.remove ? "Keep it" : "Dismiss"}
             </Button>
-            <Button type="button" className="h-11" onClick={() => onAdd(r)}>
-              Add
-            </Button>
+            {r.remove ? (
+              <Button type="button" variant="destructive" className="h-11" onClick={() => onDelete(r.url)}>
+                Delete
+              </Button>
+            ) : (
+              <Button type="button" className="h-11" onClick={() => onAdd(r)}>
+                Add
+              </Button>
+            )}
           </div>
         </div>
       ))}
     </section>
+      ))}
+    </div>
   );
 }
 
@@ -119,6 +136,7 @@ export function Admin() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [deleting, setDeleting] = useState<Row | null>(null);
 
   const run = async (task: () => Promise<void>) => {
     setBusy(true);
@@ -161,10 +179,18 @@ export function Admin() {
       // The same rules the server applies, so a typing mistake is named without a round trip.
       const checked = readShopList(shops);
       if (typeof checked === "string") throw new Error(checked);
-      const data = await call(session.password, { shops: checked, version: session.version });
+      const data = await call(session.password, { shops: checked, version: session.version, deleted: session.deleted });
       setSession(open(session.password, data.shops, data.version));
       setNotice("Saved. Customers see the change within a minute.");
     });
+  };
+
+  const remove = (row: Row) => {
+    setDeleting(null);
+    setSession((s) => s && { ...s, rows: s.rows.filter((r) => r.key !== row.key), deleted: [...s.deleted, row.id] });
+    // The backup list is part of the site's code, which this page cannot change.
+    const backup = SHOPS.some((s) => s.id === row.id) ? " It is also in the site's backup list, web/shops.ts; remove it there too." : "";
+    setNotice(`${row.name} is removed below. Save changes to delete it for good.${backup}`);
   };
 
   const message = (
@@ -204,6 +230,7 @@ export function Admin() {
               password={session.password}
               saved={session.saved}
               inForm={session.rows.map((row) => row.url)}
+              onDelete={(url) => setDeleting(session.rows.find((row) => row.url === url) ?? null)}
               onAdd={(request) => {
                 change([...session.rows, { ...request, key: request.url, id: "" }]);
                 setNotice(`${request.name} is added below. Save changes to publish it.`);
@@ -240,7 +267,13 @@ export function Admin() {
                           <Button type="button" variant="ghost" size="icon" className="size-10" aria-label={row.hidden ? "Show to customers" : "Hide from customers"} title={row.hidden ? "Show to customers" : "Hide from customers"} onClick={() => set({ hidden: !row.hidden })}>
                             {row.hidden ? <EyeOff aria-hidden="true" /> : <Eye aria-hidden="true" />}
                           </Button>
-                        ) : (
+                        ) : null}
+                        {row.id && row.hidden ? (
+                          <Button type="button" variant="ghost" size="icon" className="size-10 text-destructive" aria-label="Delete shop" title="Delete shop" onClick={() => setDeleting(row)}>
+                            <Trash2 aria-hidden="true" />
+                          </Button>
+                        ) : null}
+                        {!row.id && (
                           <Button type="button" variant="ghost" size="icon" className="size-10" aria-label="Remove new shop" onClick={() => change(session.rows.filter((r) => r.key !== row.key))}>
                             <Trash2 aria-hidden="true" />
                           </Button>
@@ -265,6 +298,15 @@ export function Admin() {
                 {busy ? "Saving…" : "Save changes"}
               </Button>
             </form>
+            <ConfirmDialog
+              isOpen={deleting !== null}
+              title={`Delete ${deleting?.name ?? "this shop"}?`}
+              message="Once saved this can't be undone: customers' old tickets and installed apps for this shop will only show the shop list."
+              confirmLabel="Delete shop"
+              cancelLabel="Keep it"
+              onConfirm={() => deleting && remove(deleting)}
+              onCancel={() => setDeleting(null)}
+            />
           </>
         )}
       </main>

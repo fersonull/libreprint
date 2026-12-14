@@ -50,10 +50,11 @@ export async function handleShops(request: Request, store: Store, password: stri
       return reply(200, { shops, version }, signedIn ? "no-store" : "public, max-age=0, s-maxage=30, stale-while-revalidate=30");
     }
 
-    const body = (await request.json().catch(() => null)) as { shops?: unknown; version?: unknown } | null;
+    const body = (await request.json().catch(() => null)) as { shops?: unknown; version?: unknown; deleted?: unknown } | null;
     const changedElsewhere = () => reply(409, { error: "The list was changed somewhere else. Reload the page and try again." });
     if (body?.version !== version) return changedElsewhere();
-    const next = readShopList(body.shops, shops.map((s) => s.id));
+    const deleted: unknown[] = Array.isArray(body.deleted) ? body.deleted : [];
+    const next = readShopList(body.shops, shops.map((s) => s.id).filter((id) => !deleted.includes(id)));
     if (typeof next === "string") return reply(400, { error: next });
     const saved = await store.write(JSON.stringify(next), version);
     return saved === false ? changedElsewhere() : reply(200, { shops: next, version: saved });
