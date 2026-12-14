@@ -4,12 +4,12 @@ import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { Button } from "@/shared/components/ui/button";
 import { useI18n } from "@/shared/lib/i18n";
-import { ALL_SHOPS } from "./shop";
+import { useShopList } from "./shop";
 
 /** Which shop the customer is sending to, and the way back to the list. */
 export function ShopBar({ id }: { id: string }) {
   const { t } = useI18n();
-  const entry = ALL_SHOPS.find((s) => s.id === id);
+  const entry = useShopList().all.find((s) => s.id === id);
   if (!entry) return null;
 
   return (
