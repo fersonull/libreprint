@@ -3,7 +3,7 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { LayoutDashboard, Printer, Inbox, UploadCloud, ChevronRight } from "lucide-react";
+import { LayoutDashboard, Printer, Inbox, UploadCloud, ChevronRight, ImageIcon } from "lucide-react";
 import { useI18n } from "@/shared/lib/i18n";
 import { ThemeToggle, LanguageToggle } from "@/shared/components/controls";
 import { DashboardShell, type NavItem } from "./dashboard-shell";
@@ -13,6 +13,7 @@ const NAV: NavItem[] = [
   { title: "Overview", href: "/staff/dashboard", icon: LayoutDashboard, exact: true },
   { title: "Print desk", href: "/staff/dashboard/print-desk", icon: Printer },
   { title: "Transactions", href: "/staff/dashboard/transactions", icon: Inbox },
+  { title: "Poster", href: "/staff/dashboard/poster", icon: ImageIcon },
 ];
 
 function Crumb({ pathname }: { pathname: string }) {
