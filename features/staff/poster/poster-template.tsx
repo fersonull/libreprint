@@ -7,20 +7,20 @@ import { fullUrl, shortUrl, type PosterInfo } from "./info";
 export const POSTER = { width: 794, height: 1123 };
 
 const STEPS = [
-  ["I-scan ang A o B", "Buksan ang camera at itapat sa code.", "Scan A or B with your camera."],
-  ["I-upload ang file mo", "PDF, Word o picture. Hanggang 50 MB bawat isa, 100 MB lahat.", "PDF, Word or pictures. Up to 50 MB each, 100 MB total."],
-  ["Itago ang ticket mo", "May code kang makukuha. I-screenshot ito.", "You get a code. Take a screenshot."],
-  ["Kunin ang print", "Kapag ready na, ipakita ang code sa counter.", "When it is ready, show your code at the counter."],
+  ["I-scan", "Scan"],
+  ["I-upload", "Upload"],
+  ["Itago ang code", "Save the code"],
+  ["Kunin sa counter", "Pick up"],
 ];
 
-type Way = { title: string; english: string; body: string; bodyEnglish: string; url: string; href: string; wifi?: [string, string][] };
+type Way = { title: string; body: string; english: string; url: string; href: string; wifi?: [string, string][] };
 
 /** White around the code whatever is behind it: scanners need the margin. */
 function Qr({ text }: { text: string }) {
   const code = qrcode(0, "Q");
   code.addData(text);
   code.make();
-  return <div className="size-[212px] rounded-[14px] bg-white p-3 [&_svg]:size-full" dangerouslySetInnerHTML={{ __html: code.createSvgTag({ cellSize: 4, margin: 0, scalable: true }) }} />;
+  return <div className="size-[250px] rounded-[14px] bg-white p-3 [&_svg]:size-full" dangerouslySetInnerHTML={{ __html: code.createSvgTag({ cellSize: 4, margin: 0, scalable: true }) }} />;
 }
 
 function WayCard({ letter, way }: { letter: string; way: Way }) {
@@ -28,15 +28,11 @@ function WayCard({ letter, way }: { letter: string; way: Way }) {
     <div className="flex flex-1 flex-col items-center gap-2 rounded-[18px] bg-[#f2f2f3] px-5 py-5 text-center">
       <span className="rounded-full bg-[#101012] px-4 py-0.5 text-[13px] font-bold text-white">{letter}</span>
       <div>
-        <p className="text-[26px] leading-tight font-bold tracking-[-0.02em]">{way.title}</p>
-        <p className="text-[14px] text-[#5c5c64]">{way.english}</p>
-      </div>
-      <div>
-        <p className="text-[14px] leading-snug font-semibold">{way.body}</p>
-        <p className="text-[12px] leading-snug text-[#5c5c64]">{way.bodyEnglish}</p>
+        <p className="text-[28px] leading-tight font-bold tracking-[-0.02em]">{way.title}</p>
+        <p className="text-[15px] font-semibold">{way.body}</p>
+        <p className="text-[12px] text-[#5c5c64]">{way.english}</p>
       </div>
       <Qr text={way.href} />
-      <p className="text-[12px] text-[#5c5c64]">o i-type sa browser · or type it in</p>
       <p className="flex min-h-[52px] w-full items-center justify-center rounded-[12px] bg-white px-2 py-1.5 text-[14px] leading-snug font-bold break-all">{shortUrl(way.url)}</p>
       {way.wifi?.map(([label, value]) => (
         <p key={label} className="flex w-full items-end gap-1.5 text-left text-[14px] font-semibold">
@@ -57,9 +53,8 @@ export function PosterTemplate({ ref, info }: { ref: Ref<HTMLDivElement>; info: 
   if (info.lanUrl.trim()) {
     ways.push({
       title: "Nasa shop ka?",
-      english: "In the shop",
-      body: "Kumonekta muna sa Wi-Fi ng shop. Hindi kailangan ng mobile data.",
-      bodyEnglish: "Connect to the shop Wi-Fi first. No mobile data needed.",
+      body: "Kumonekta sa Wi-Fi ng shop.",
+      english: "Connect to the shop Wi-Fi",
       url: info.lanUrl,
       href: fullUrl(info.lanUrl, "http"),
       wifi: [["Wi-Fi", info.wifiName], ["Password", info.wifiPassword]],
@@ -68,9 +63,8 @@ export function PosterTemplate({ ref, info }: { ref: Ref<HTMLDivElement>; info: 
   if (info.onlineUrl.trim()) {
     ways.push({
       title: "Nasa malayo?",
-      english: "Anywhere else",
-      body: "Gamitin ang mobile data o kahit anong internet. Mag-send bago pumunta.",
-      bodyEnglish: "Use any internet. Send before you arrive.",
+      body: "Gamitin ang mobile data mo.",
+      english: "Use your own internet",
       url: info.onlineUrl,
       href: fullUrl(info.onlineUrl, "https"),
     });
@@ -86,8 +80,9 @@ export function PosterTemplate({ ref, info }: { ref: Ref<HTMLDivElement>; info: 
         <p className="mt-2 text-[46px] leading-[1.1] font-bold tracking-[-0.03em]">
           Mag-print gamit ang <span className="bg-[linear-gradient(transparent_55%,#ffe299_55%,#ffe299_92%,transparent_92%)] px-[0.12em]">phone mo</span>
         </p>
-        <p className="mt-1 text-[19px] font-semibold">Walang app, walang account.</p>
-        <p className="text-[15px] text-[#5c5c64]">Print from your phone. No app, no account.</p>
+        <p className="mt-2 text-[16px] font-semibold">
+          Walang app, walang account <span className="font-normal text-[#5c5c64]">· Print from your phone</span>
+        </p>
       </div>
 
       {/* One way alone keeps the width of one of two. */}
@@ -97,23 +92,24 @@ export function PosterTemplate({ ref, info }: { ref: Ref<HTMLDivElement>; info: 
         ))}
       </div>
 
-      <ol className="grid grid-cols-2 gap-x-5 gap-y-4">
-        {STEPS.map(([title, body, english], i) => (
-          <li key={title} className="flex gap-3">
-            <span className="grid size-9 shrink-0 place-items-center rounded-full bg-[#ffbe1a] text-[17px] font-bold">{i + 1}</span>
-            <span>
-              <strong className="block text-[17px] leading-tight font-bold">{title}</strong>
-              <span className="block text-[13px] leading-snug font-medium">{body}</span>
-              <span className="block text-[11.5px] leading-snug text-[#5c5c64]">{english}</span>
-            </span>
-          </li>
-        ))}
-      </ol>
-
-      <div className="rounded-full bg-[#101012] px-5 py-2.5 text-center text-white">
-        <p className="text-[15px] font-bold">Kailangan ng tulong? Magtanong sa counter.</p>
-        <p className="text-[12px] text-[#b9b9bf]">Need help? Just ask at the counter.</p>
+      <div className="flex flex-col gap-4 text-center">
+        <ol className="grid grid-cols-4 gap-3">
+          {STEPS.map(([title, english], i) => (
+            <li key={title} className="flex flex-col items-center gap-1.5">
+              <span className="grid size-10 place-items-center rounded-full bg-[#ffbe1a] text-[18px] font-bold">{i + 1}</span>
+              <span>
+                <strong className="block text-[16px] leading-tight font-bold">{title}</strong>
+                <span className="block text-[12px] text-[#5c5c64]">{english}</span>
+              </span>
+            </li>
+          ))}
+        </ol>
+        <p className="text-[13px] text-[#5c5c64]">PDF, Word, JPG, PNG · 50 MB bawat file</p>
       </div>
+
+      <p className="rounded-full bg-[#101012] px-5 py-3 text-center text-[15px] font-bold text-white">
+        Tulong? Magtanong sa counter <span className="font-normal text-[#b9b9bf]">· Need help? Ask us</span>
+      </p>
     </div>
   );
 }

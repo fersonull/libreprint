@@ -53,10 +53,10 @@ function parse(text: string | null): Partial<PosterInfo> {
 
 const FIELDS: { key: keyof PosterInfo; label: string; max: number; hint?: string }[] = [
   { key: "shopName", label: "Shop name", max: 40 },
-  { key: "wifiName", label: "Wi-Fi name", max: 32, hint: "Left empty, the poster has a line to write on." },
-  { key: "wifiPassword", label: "Wi-Fi password", max: 63, hint: "Anyone who sees the poster can read it." },
-  { key: "lanUrl", label: "Link on the shop's Wi-Fi", max: 120, hint: "Empty to leave this way off." },
-  { key: "onlineUrl", label: "Link from the internet", max: 120, hint: "Empty to leave this way off." },
+  { key: "wifiName", label: "Wi-Fi name", max: 32, hint: "Empty leaves a line to write on." },
+  { key: "wifiPassword", label: "Wi-Fi password", max: 63, hint: "Anyone can read it." },
+  { key: "lanUrl", label: "Shop Wi-Fi link", max: 120, hint: "Empty hides it." },
+  { key: "onlineUrl", label: "Internet link", max: 120, hint: "Empty hides it." },
 ];
 
 export function PosterEditor({ defaults }: { defaults: PosterInfo }) {
@@ -93,7 +93,7 @@ export function PosterEditor({ defaults }: { defaults: PosterInfo }) {
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div className="flex flex-col gap-1">
           <h1 className="text-[22px] font-[650] tracking-[-0.02em]">Poster</h1>
-          <p className="text-sm text-muted-foreground">Print it on A4 and put it on the wall.</p>
+          <p className="text-sm text-muted-foreground">Ready to print on A4.</p>
         </div>
         <Button type="button" onClick={download} disabled={saving}>
           {saving ? <Spinner data-icon="inline-start" /> : <Download data-icon="inline-start" aria-hidden="true" />}
@@ -105,7 +105,7 @@ export function PosterEditor({ defaults }: { defaults: PosterInfo }) {
         <Card>
           <CardHeader>
             <CardTitle>Details</CardTitle>
-            <CardDescription>Changes are remembered on this device.</CardDescription>
+            <CardDescription>Saved on this device.</CardDescription>
           </CardHeader>
           <CardContent>
             {FIELDS.map(({ key, label, max, hint }) => (
@@ -117,7 +117,7 @@ export function PosterEditor({ defaults }: { defaults: PosterInfo }) {
             ))}
             <Button type="button" variant="ghost" size="sm" className="self-start" disabled={Object.keys(edits).length === 0} onClick={() => write(null)}>
               <RotateCcw data-icon="inline-start" aria-hidden="true" />
-              Reset to the shop&apos;s details
+              Reset
             </Button>
           </CardContent>
         </Card>
