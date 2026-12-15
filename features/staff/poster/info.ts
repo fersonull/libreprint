@@ -28,5 +28,8 @@ export function lanAddress(adapters: Adapters, visitedHost = "") {
   return real.find((a) => a.startsWith("192.168.")) ?? real[0] ?? "";
 }
 
+/** A phone's camera only opens an address that says how: staff may type one without. */
+export const fullUrl = (url: string, scheme: "http" | "https") => (/^[a-z]+:\/\//i.test(url.trim()) ? url.trim() : `${scheme}://${url.trim()}`);
+
 /** As printed for typing: no "http://". */
 export const shortUrl = (url: string) => url.trim().replace(/^https?:\/\//i, "");
