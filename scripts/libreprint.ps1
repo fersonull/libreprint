@@ -207,6 +207,7 @@ function Start-Shop {
   $env:LIBREPRINT_DIR = $AppDir
   $env:LIBREPRINT_PORT = "$port"
   $env:LIBREPRINT_ZROK_NAME = Get-ZrokName
+  $env:LIBREPRINT_SHOP_NAME = (Get-Config).shopName
   $zrok = Find-Zrok
   if ($zrok) { $env:LIBREPRINT_ZROK = $zrok }
   & (Join-Path $PSScriptRoot "start.ps1")

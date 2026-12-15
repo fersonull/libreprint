@@ -8,3 +8,4 @@ export { TransactionsTable } from "./transactions/transactions-table";
 export { TRANSACTION_FILTERS, TRANSACTION_SORTS } from "./transactions/options";
 export { TicketWorkspace } from "./ticket/ticket-workspace";
 export { readListParams } from "./search-params";
+export { PosterEditor } from "./poster/poster-editor";
