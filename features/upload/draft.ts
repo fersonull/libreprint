@@ -4,7 +4,7 @@ import type { UploadFileItem } from "./upload-form";
  * The form as the customer left it, kept in this browser so a refresh does not lose their documents.
  * It never leaves the device, goes after a day, and is cleared when the ticket is sent.
  */
-export type Draft = { clientName: string; files: UploadFileItem[]; selectedId: string | null };
+export type Draft = { clientName: string; contact: string; files: UploadFileItem[]; selectedId: string | null };
 
 const DAY = 24 * 60 * 60 * 1000;
 const STORE = "drafts";
@@ -39,7 +39,8 @@ export async function loadDraft(shopId: string): Promise<Draft | null> {
   try {
     const saved = await run<{ at: number; draft: Draft } | undefined>("readonly", (s) => s.get(keyOf(shopId)));
     if (!saved || Date.now() - saved.at > DAY) return null;
-    return saved.draft;
+    // Drafts saved before the contact field existed.
+    return { ...saved.draft, contact: saved.draft.contact ?? "" };
   } catch {
     return null;
   }

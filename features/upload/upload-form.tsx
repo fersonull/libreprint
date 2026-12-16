@@ -11,6 +11,7 @@ import { cn } from "@/shared/lib/utils";
 import { Alert, AlertAction, AlertDescription } from "@/shared/components/ui/alert";
 import { Badge } from "@/shared/components/ui/badge";
 import { Button } from "@/shared/components/ui/button";
+import { Checkbox } from "@/shared/components/ui/checkbox";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/shared/components/ui/card";
 import { Field, FieldDescription, FieldLabel } from "@/shared/components/ui/field";
 import { Input } from "@/shared/components/ui/input";
@@ -22,7 +23,7 @@ import { FileName } from "@/shared/components/file-glyph";
 import { PrintSettings } from "./print-settings";
 import { SheetPreview } from "./sheet-preview";
 import { clearDraft, loadDraft, saveDraft } from "./draft";
-import { MAX_FILE_SIZE_BYTES, MAX_TOTAL_UPLOAD_BYTES, RETENTION_DAYS } from "./limits";
+import { MAX_CONTACT_LENGTH, MAX_FILE_SIZE_BYTES, MAX_TOTAL_UPLOAD_BYTES, RETENTION_DAYS } from "./limits";
 
 export type PaperSize = "Short (Letter)" | "A4" | "Long (Legal)" | "A3";
 export type Orientation = "portrait" | "landscape";
@@ -46,9 +47,10 @@ export function UploadForm() {
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [clientName, setClientName] = useState("");
+  const [contact, setContact] = useState("");
   const [agreed, setAgreed] = useState(false);
   const [consentMissing, setConsentMissing] = useState(false);
-  const consentRef = useRef<HTMLInputElement>(null);
+  const consentRef = useRef<HTMLButtonElement>(null);
   const [fileList, setFileList] = useState<UploadFileItem[]>([]);
   const [isDragging, setIsDragging] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -67,6 +69,7 @@ export function UploadForm() {
       if (draft) {
         // Only into a form still untouched, so a fast typist is not overwritten.
         setClientName((name) => name || draft.clientName);
+        setContact((now) => now || draft.contact);
         setFileList((list) => (list.length > 0 ? list : draft.files));
         setSelectedId((id) => id ?? draft.selectedId);
       }
@@ -80,11 +83,11 @@ export function UploadForm() {
   useEffect(() => {
     if (!restored) return;
     const wait = setTimeout(() => {
-      if (fileList.length === 0 && !clientName.trim()) void clearDraft(shop.id);
-      else void saveDraft(shop.id, { clientName, files: fileList, selectedId });
+      if (fileList.length === 0 && !clientName.trim() && !contact.trim()) void clearDraft(shop.id);
+      else void saveDraft(shop.id, { clientName, contact, files: fileList, selectedId });
     }, 400);
     return () => clearTimeout(wait);
-  }, [restored, shop.id, clientName, fileList, selectedId]);
+  }, [restored, shop.id, clientName, contact, fileList, selectedId]);
 
   const handleFiles = (incomingFiles: FileList | null) => {
     if (!incomingFiles || incomingFiles.length === 0) return;
@@ -190,6 +193,7 @@ export function UploadForm() {
     try {
       const formData = new FormData();
       formData.append("clientName", clientName.trim());
+      if (contact.trim()) formData.append("contact", contact.trim());
       formData.append("privacyConsent", "yes");
 
       const fileOptions: {
@@ -232,6 +236,7 @@ export function UploadForm() {
       setFileList([]);
       setSelectedId(null);
       setClientName("");
+      setContact("");
       setAgreed(false);
       setIsSubmitting(false);
       void clearDraft(shop.id);
@@ -341,19 +346,32 @@ export function UploadForm() {
             />
             <FieldDescription id="clientName-hint">{t("name_hint")}</FieldDescription>
           </Field>
-          <label className={cn("mt-4 flex cursor-pointer items-start gap-3 rounded-md text-sm", consentMissing ? "text-destructive" : "text-muted-foreground")}>
-            <input
+          <Field className="mt-4">
+            <FieldLabel htmlFor="contact">{t("contact_label")}</FieldLabel>
+            <Input
+              id="contact"
+              value={contact}
+              onChange={(e) => setContact(e.target.value)}
+              placeholder={t("contact_placeholder")}
+              maxLength={MAX_CONTACT_LENGTH}
+              autoComplete="off"
+              aria-describedby="contact-hint"
+              className="h-11 sm:h-10"
+            />
+            <FieldDescription id="contact-hint">{t("contact_hint")}</FieldDescription>
+          </Field>
+          <label className={cn("mt-5 flex cursor-pointer items-start gap-3 text-sm", consentMissing ? "text-destructive" : "text-muted-foreground")}>
+            <Checkbox
               ref={consentRef}
-              type="checkbox"
               checked={agreed}
-              onChange={(e) => {
-                setAgreed(e.target.checked);
+              onCheckedChange={(on) => {
+                setAgreed(on === true);
                 setConsentMissing(false);
               }}
               aria-invalid={consentMissing}
-              className="mt-0.5 size-5 shrink-0 accent-current"
+              className="mt-px"
             />
-            <span>{t("privacy_consent").replace("{days}", String(RETENTION_DAYS))}</span>
+            <span className="text-pretty">{t("privacy_consent").replace("{days}", String(RETENTION_DAYS))}</span>
           </label>
         </div>
 

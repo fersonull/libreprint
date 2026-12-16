@@ -27,34 +27,38 @@ function Content({ Icon, label }: Pick<Item, "Icon" | "label">) {
   );
 }
 
+const GEAR = "inline-flex size-10 items-center justify-center rounded-full";
+
 /**
- * The tab list, twice: plain, and again in the active colours, clipped to the active tab. Moving the
- * clip slides the highlight and recolours the text with it, in step.
+ * The tabs and the settings button, drawn twice: plain, and again in the active colours, clipped to
+ * the active one. Moving the clip slides one highlight from tab to tab, and on to the button, with
+ * the text recoloured in step.
  */
-function Tabs({ items, currentPath }: { items: Item[]; currentPath: string }) {
-  const group = useRef<HTMLDivElement>(null);
-  const active = useRef<HTMLDivElement>(null);
+function Controls({ items, currentPath, settings, showTabs }: { items: Item[]; currentPath: string; settings: Item; showTabs: boolean }) {
+  const { t } = useI18n();
+  const nav = useRef<HTMLElement>(null);
+  const lit = useRef<HTMLDivElement>(null);
   const placed = useRef(false);
-  const at = useRef(0);
+  const rect = useRef({ top: 0, left: 0, width: 0, height: 0 });
 
   useEffect(() => {
-    const box = group.current;
-    const lit = active.current;
-    if (!box || !lit) return;
+    const box = nav.current;
+    const glow = lit.current;
+    if (!box || !glow) return;
 
     const place = () => {
-      const tab = box.querySelector<HTMLElement>('[aria-current="page"]');
+      const on = box.querySelector<HTMLElement>('[aria-current="page"]');
       // A tab that is not shown (no room on a phone) has no width.
-      const on = !!tab && tab.offsetWidth > 0;
-      if (on) at.current = tab.offsetLeft;
-      const left = at.current;
-      const right = box.clientWidth - (on ? tab.offsetLeft + tab.offsetWidth : left);
-      // No tab is current (the ticket page): the highlight closes where it was.
-      if (!placed.current) lit.style.transition = "none";
-      lit.style.clipPath = `inset(4px ${right}px 4px ${left}px round 9999px)`;
+      const shown = !!on && on.offsetWidth > 0;
+      if (shown) rect.current = { top: on.offsetTop, left: on.offsetLeft, width: on.offsetWidth, height: on.offsetHeight };
+      const { top, left, width, height } = rect.current;
+      if (!placed.current) glow.style.transition = "none";
+      glow.style.clipPath = `inset(${top}px ${box.clientWidth - left - width}px ${box.clientHeight - top - height}px ${left}px round 9999px)`;
+      // No page here is a control (the ticket page): it fades where it stood, instead of shrinking to a line.
+      glow.style.opacity = shown ? "1" : "0";
       if (!placed.current) {
-        void lit.offsetWidth; // so the first place is a jump, not a slide in
-        lit.style.transition = "";
+        void glow.offsetWidth; // so the first place is a jump, not a slide in
+        glow.style.transition = "";
         placed.current = true;
       }
     };
@@ -63,34 +67,56 @@ function Tabs({ items, currentPath }: { items: Item[]; currentPath: string }) {
     const watch = new ResizeObserver(place);
     watch.observe(box);
     return () => watch.disconnect();
-  }, [currentPath, items.length]);
+  }, [currentPath, showTabs, items.length]);
 
+  const settingsOn = currentPath === "/settings";
   return (
-    <div ref={group} className="relative flex items-center gap-0.5 rounded-full bg-field p-1">
-      {items.map(({ href, path, Icon, label, className = "inline-flex" }) => (
-        <Link
-          key={href}
-          href={href}
-          aria-current={path === currentPath ? "page" : undefined}
-          className={`${className} ${ITEM} text-muted-foreground transition-colors hover:text-foreground`}
-        >
-          <Content Icon={Icon} label={label} />
-        </Link>
-      ))}
-      <div
-        ref={active}
-        aria-hidden="true"
-        // Closed until placed, so the first paint never shows it across every tab.
-        style={{ clipPath: "inset(4px 100% 4px 0 round 9999px)" }}
-        className="pointer-events-none absolute inset-0 flex items-center gap-0.5 bg-primary p-1 text-primary-foreground transition-[clip-path] duration-250 ease-[cubic-bezier(0.77,0,0.175,1)] motion-reduce:transition-none"
+    <nav ref={nav} className="relative flex items-center gap-1.5" aria-label="Main">
+      {showTabs && (
+        <div className="flex items-center gap-0.5 rounded-full bg-field p-1">
+          {items.map(({ href, path, Icon, label, className = "inline-flex" }) => (
+            <Link
+              key={href}
+              href={href}
+              aria-current={path === currentPath ? "page" : undefined}
+              className={`${className} ${ITEM} text-muted-foreground transition-colors hover:text-foreground`}
+            >
+              <Content Icon={Icon} label={label} />
+            </Link>
+          ))}
+        </div>
+      )}
+      <Link
+        href={settings.href}
+        aria-label={t("settings_title")}
+        title={t("settings_title")}
+        aria-current={settingsOn ? "page" : undefined}
+        className={`${GEAR} bg-field text-foreground transition-opacity hover:opacity-85`}
       >
-        {items.map(({ href, Icon, label, className = "inline-flex" }) => (
-          <span key={href} className={`${className} ${ITEM}`}>
-            <Content Icon={Icon} label={label} />
-          </span>
-        ))}
+        <Settings className="h-4 w-4" aria-hidden="true" />
+      </Link>
+
+      <div
+        ref={lit}
+        aria-hidden="true"
+        // Closed until placed, so the first paint never shows it across everything.
+        style={{ clipPath: "inset(0 100% 0 0 round 9999px)", opacity: 0 }}
+        className="pointer-events-none absolute inset-0 flex items-center gap-1.5 bg-primary text-primary-foreground transition-[clip-path,opacity] duration-250 ease-[cubic-bezier(0.77,0,0.175,1)] motion-reduce:transition-none"
+      >
+        {showTabs && (
+          <div className="flex items-center gap-0.5 p-1">
+            {items.map(({ href, Icon, label, className = "inline-flex" }) => (
+              <span key={href} className={`${className} ${ITEM}`}>
+                <Content Icon={Icon} label={label} />
+              </span>
+            ))}
+          </div>
+        )}
+        <span className={GEAR}>
+          <Settings className="h-4 w-4" aria-hidden="true" />
+        </span>
       </div>
-    </div>
+    </nav>
   );
 }
 
@@ -139,21 +165,7 @@ export function SiteNavbar({ currentPath = "/upload", isStaff = false }: NavbarP
           <LibrePrintLogo size={26} />
         </Link>
 
-        <nav className="flex items-center gap-1.5" aria-label="Main">
-          {!shop.noShop && <Tabs items={items} currentPath={staff} />}
-
-          <Link
-            href={shop.settingsHref}
-            aria-label={t("settings_title")}
-            title={t("settings_title")}
-            aria-current={currentPath === "/settings" ? "page" : undefined}
-            className={`inline-flex size-10 items-center justify-center rounded-full transition-colors ${
-              currentPath === "/settings" ? "bg-primary text-primary-foreground" : "bg-field text-foreground hover:opacity-85"
-            }`}
-          >
-            <Settings className="h-4 w-4" aria-hidden="true" />
-          </Link>
-        </nav>
+        <Controls items={items} currentPath={staff} settings={{ href: shop.settingsHref, path: "/settings", Icon: Settings, label: t("settings_title") }} showTabs={!shop.noShop} />
       </div>
     </header>
   );

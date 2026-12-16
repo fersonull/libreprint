@@ -161,6 +161,7 @@ export function TicketWorkspace({ ticket, initialFiles }: { ticket: Ticket; init
           </div>
           <p className="text-sm text-pretty break-words text-muted-foreground">
             <span className="font-medium text-foreground">{name}</span>
+            {ticket.contact && <>{" · "}<span className="text-foreground">{ticket.contact}</span></>}
             {" · "}submitted {clockTime(ticket.created_at)} ({timeAgo(ticket.created_at)} ago)
             {" · "}
             {plural(printable.length, "document")}, {plural(totalCopies, "copy", "copies")}
