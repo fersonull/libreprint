@@ -20,7 +20,7 @@ import { FileList } from "./file-list";
 import { FileName } from "@/shared/components/file-glyph";
 import { PrintSettings } from "./print-settings";
 import { SheetPreview } from "./sheet-preview";
-import { MAX_FILE_SIZE_BYTES, MAX_TOTAL_UPLOAD_BYTES } from "./limits";
+import { MAX_FILE_SIZE_BYTES, MAX_TOTAL_UPLOAD_BYTES, RETENTION_DAYS } from "./limits";
 
 export type PaperSize = "Short (Letter)" | "A4" | "Long (Legal)" | "A3";
 export type Orientation = "portrait" | "landscape";
@@ -44,6 +44,7 @@ export function UploadForm() {
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [clientName, setClientName] = useState("");
+  const [agreed, setAgreed] = useState(false);
   const [fileList, setFileList] = useState<UploadFileItem[]>([]);
   const [isDragging, setIsDragging] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -145,11 +146,17 @@ export function UploadForm() {
       return;
     }
 
+    if (!agreed) {
+      setErrorMessage(t("privacy_required"));
+      return;
+    }
+
     setIsSubmitting(true);
 
     try {
       const formData = new FormData();
       formData.append("clientName", clientName.trim());
+      formData.append("privacyConsent", "yes");
 
       const fileOptions: {
           copies: number;
@@ -292,6 +299,16 @@ export function UploadForm() {
             />
             <FieldDescription id="clientName-hint">{t("name_hint")}</FieldDescription>
           </Field>
+          <label className="mt-4 flex cursor-pointer items-start gap-3 text-sm text-muted-foreground">
+            <input
+              type="checkbox"
+              checked={agreed}
+              onChange={(e) => setAgreed(e.target.checked)}
+              required
+              className="mt-0.5 size-5 shrink-0 accent-current"
+            />
+            <span>{t("privacy_consent").replace("{days}", String(RETENTION_DAYS))}</span>
+          </label>
         </div>
 
         <Separator />

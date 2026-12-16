@@ -47,6 +47,7 @@ async function runTests() {
 
     const formData = new FormData();
     formData.append("clientName", "Datu Lapu-Lapu");
+    formData.append("privacyConsent", "yes");
     formData.append("files", blob, "thesis_chapter_1.pdf");
     formData.append(
       "fileOptions",

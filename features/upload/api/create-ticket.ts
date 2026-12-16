@@ -71,6 +71,10 @@ export async function POST(request: Request) {
       );
     }
 
+    if (formData.get("privacyConsent") !== "yes") {
+      return NextResponse.json({ error: "Agree to the data privacy notice first." }, { status: 400 });
+    }
+
     const files = formData.getAll("files");
     if (!files || files.length === 0) {
       return NextResponse.json(

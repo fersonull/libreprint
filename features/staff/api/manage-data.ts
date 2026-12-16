@@ -3,6 +3,7 @@ import { getDb, type PrintFile } from "@/shared/server/db";
 import { emitStatusUpdate } from "@/shared/server/live-updates";
 import { printOptionsError, type FileOptions } from "@/shared/server/print-options";
 import { deleteFile } from "@/shared/server/storage";
+import { RETENTION_DAYS } from "@/features/upload/limits";
 
 // proxy.ts lets only signed-in staff reach /api/staff.
 
@@ -105,6 +106,15 @@ function finishedOrders(days: number) {
 function readDays(request: NextRequest) {
   const raw = request.nextUrl.searchParams.get("days");
   return raw && /^\d{1,4}$/.test(raw) ? Number(raw) : null;
+}
+
+/** The data privacy promise: nothing outlives RETENTION_DAYS, finished or not. */
+export async function purgeExpired() {
+  const old = getDb()
+    .prepare("SELECT id FROM tickets WHERE created_at <= ?")
+    .all(Date.now() - RETENTION_DAYS * 86_400_000) as { id: string }[];
+  for (const { id } of old) await removeTicket(id);
+  return old.length;
 }
 
 export const cleanup = {
