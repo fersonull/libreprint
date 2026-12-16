@@ -1,7 +1,7 @@
 "use client";
 
-import { Suspense, useCallback, useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { Suspense, createContext, useCallback, useContext, useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
+import { useRouter } from "next/navigation";
 import { UploadSkeleton } from "@/shared/components/skeletons";
 import { OWN_SHOP, ShopProvider, shopFetch, type Shop } from "@/shared/lib/shop";
 import { isShopList, type ShopEntry } from "./shop-list";
@@ -112,11 +112,23 @@ export function rememberShop(id: string) {
   } catch {}
 }
 
-function Gate({ children }: { children: (shop: Shop) => ReactNode }) {
-  const router = useRouter();
-  const id = useSearchParams().get("shop");
+/**
+ * The shop the customer is using. The shell sets it, and keeps it while they look at the shop list,
+ * so a page they come back to is still theirs. "" is none chosen.
+ */
+const ShopId = createContext("");
+export const ShopIdProvider = ShopId.Provider;
+
+function useChosenShop() {
+  const id = useContext(ShopId);
   const { all, visible, asked } = useShopList();
   const found = all.find((s) => s.id === id) ?? (!id && visible.length === 1 ? visible[0] : undefined);
+  return { found, asked };
+}
+
+function Gate({ children }: { children: (shop: Shop) => ReactNode }) {
+  const router = useRouter();
+  const { found, asked } = useChosenShop();
 
   // Not before the server has answered: the link may name a shop added since this device last looked.
   useEffect(() => {
@@ -126,7 +138,7 @@ function Gate({ children }: { children: (shop: Shop) => ReactNode }) {
   return found ? <ShopProvider value={found.shop}>{children(found.shop)}</ShopProvider> : <Waiting />;
 }
 
-function Waiting() {
+export function Waiting() {
   return (
     <main className="mx-auto w-full max-w-2xl px-4 pt-24 sm:px-6">
       <UploadSkeleton />
@@ -137,7 +149,7 @@ function Waiting() {
 /** Renders a customer page for the shop named in ?shop=. */
 export function ForShop({ children }: { children: (shop: Shop) => ReactNode }) {
   return (
-    // What the exported HTML shows until the script has read ?shop=.
+    // For what the page reads from its address (the queue's page, the ticket's code).
     <Suspense fallback={<Waiting />}>
       <Gate>{children}</Gate>
     </Suspense>
@@ -147,18 +159,13 @@ export function ForShop({ children }: { children: (shop: Shop) => ReactNode }) {
 const NO_SHOP: Shop = { ...OWN_SHOP, uploadHref: "/", noShop: true };
 
 function KeepShop({ children }: { children: ReactNode }) {
-  const id = useSearchParams().get("shop");
-  const found = useShopList().all.find((s) => s.id === id);
+  const { found } = useChosenShop();
   return <ShopProvider value={found?.shop ?? NO_SHOP}>{children}</ShopProvider>;
 }
 
-/** For pages that need no shop: links stay on the shop named in ?shop=, and nobody is sent away without one. Without one there are no page links. */
+/** For pages that need no shop: links stay on the chosen shop, and nobody is sent away without one. Without one there are no page links. */
 export function ForAnyShop({ children }: { children: ReactNode }) {
-  return (
-    <Suspense>
-      <KeepShop>{children}</KeepShop>
-    </Suspense>
-  );
+  return <KeepShop>{children}</KeepShop>;
 }
 
 // Not a WebSocket: the list comes from a serverless function, and zrok's warning page answers any browser WebSocket to
