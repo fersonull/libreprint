@@ -9,7 +9,7 @@ import { Button } from "@/shared/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/shared/components/ui/card";
 import { Input } from "@/shared/components/ui/input";
 import { Spinner } from "@/shared/components/ui/spinner";
-import type { PosterInfo } from "./info";
+import { sameHost, type PosterInfo } from "./info";
 import { POSTER, PosterTemplate } from "./poster-template";
 
 const KEY = "libreprint:poster";
@@ -55,7 +55,7 @@ const FIELDS: { key: keyof PosterInfo; label: string; max: number; hint?: string
   { key: "shopName", label: "Shop name", max: 40 },
   { key: "wifiName", label: "Wi-Fi name", max: 32, hint: "Left empty, the poster has a line to write on." },
   { key: "wifiPassword", label: "Wi-Fi password", max: 63, hint: "Anyone who sees the poster can read it." },
-  { key: "lanUrl", label: "Link on the shop's Wi-Fi", max: 120, hint: "Empty to leave this way off." },
+  { key: "lanUrl", label: "Link on the shop's Wi-Fi", max: 120, hint: "Works on the same Wi-Fi only. Empty to leave this way off." },
   { key: "onlineUrl", label: "Link from the internet", max: 120, hint: "Empty to leave this way off." },
 ];
 
@@ -65,6 +65,8 @@ export function PosterEditor({ defaults }: { defaults: PosterInfo }) {
   const posterRef = useRef<HTMLDivElement>(null);
   const [saving, setSaving] = useState(false);
   const [scale, setScale] = useState(0);
+  // The router can give this PC a new address, which makes a printed one useless.
+  const staleLan = !!defaults.lanUrl && !!info.lanUrl.trim() && !sameHost(info.lanUrl, defaults.lanUrl);
 
   // The poster is drawn at full size and shrunk to fit; the download takes it at full size.
   const fit = useCallback((frame: HTMLDivElement | null) => {
@@ -72,7 +74,7 @@ export function PosterEditor({ defaults }: { defaults: PosterInfo }) {
     const observer = new ResizeObserver(() => setScale(frame.clientWidth / POSTER.width));
     observer.observe(frame);
     return () => observer.disconnect();
-  }, []);
+  }, [setScale]);
 
   const download = async () => {
     setSaving(true);
@@ -113,6 +115,14 @@ export function PosterEditor({ defaults }: { defaults: PosterInfo }) {
                 {label}
                 <Input className="font-normal text-foreground" value={info[key]} maxLength={max} autoComplete="off" onChange={(e) => write({ ...edits, [key]: e.target.value })} />
                 {hint && <span className="text-xs font-normal">{hint}</span>}
+                {key === "lanUrl" && staleLan && (
+                  <span role="alert" className="text-xs font-normal text-destructive">
+                    This PC is at {defaults.lanUrl.replace(/^https?:\/\//, "").split("/")[0]} now, so this link won&apos;t open on other devices.{" "}
+                    <button type="button" className="font-semibold underline underline-offset-2" onClick={() => write({ ...edits, lanUrl: undefined })}>
+                      Use it
+                    </button>
+                  </span>
+                )}
               </label>
             ))}
             <Button type="button" variant="ghost" size="sm" className="self-start" disabled={Object.keys(edits).length === 0} onClick={() => write(null)}>

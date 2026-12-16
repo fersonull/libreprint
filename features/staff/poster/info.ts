@@ -31,5 +31,8 @@ export function lanAddress(adapters: Adapters, visitedHost = "") {
 /** A phone's camera only opens an address that says how: staff may type one without. */
 export const fullUrl = (url: string, scheme: "http" | "https") => (/^[a-z]+:\/\//i.test(url.trim()) ? url.trim() : `${scheme}://${url.trim()}`);
 
+/** Whether two links go to the same machine and port, however they are typed. */
+export const sameHost = (a: string, b: string) => shortUrl(a).split(/[/?#]/)[0].toLowerCase() === shortUrl(b).split(/[/?#]/)[0].toLowerCase();
+
 /** As printed for typing: no "http://". */
 export const shortUrl = (url: string) => url.trim().replace(/^https?:\/\//i, "");
