@@ -14,6 +14,8 @@
   "upload_title": "Mag-print ng Dokumento",
   "full_name": "Iyong Buong Pangalan",
   "name_hint": "Tatawagin ang pangalang ito kapag handa na.",
+  "privacy_consent": "Sumasang-ayon ako na ang aking pangalan at mga file ay itatago lamang nang {days} araw, pagkatapos ay awtomatikong buburahin.",
+  "privacy_required": "Pakisang-ayunan muna ang paunawa sa privacy ng data.",
   "name_placeholder": "Hal. Juan Dela Cruz",
   "select_docs": "Pumili ng mga Dokumentong Iimprinta",
   "drag_drop_title": "Pindutin para pumili o i-drag and drop ang mga file",

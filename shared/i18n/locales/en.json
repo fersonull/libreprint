@@ -14,6 +14,8 @@
   "upload_title": "Submit Documents for Printing",
   "full_name": "Your Full Name",
   "name_hint": "We call this name when it's ready.",
+  "privacy_consent": "I agree that my name and files are kept for only {days} days, then deleted automatically.",
+  "privacy_required": "Please agree to the data privacy notice first.",
   "name_placeholder": "e.g. Maria Santos",
   "select_docs": "Select Documents to Print",
   "drag_drop_title": "Click to upload or drag and drop",
