@@ -9,13 +9,14 @@ import { cn } from "@/shared/lib/utils";
 import { Button } from "@/shared/components/ui/button";
 import { Input } from "@/shared/components/ui/input";
 import { EditSettings } from "./edit-settings";
+import { TicketDetails } from "./ticket-details";
 import { Card } from "@/shared/components/ui/card";
 import { Alert, AlertDescription, AlertTitle } from "@/shared/components/ui/alert";
 import { Spinner } from "@/shared/components/ui/spinner";
 import { StatusBadge, type PrintStatus } from "@/shared/components/status-badge";
 import { FileGlyph, FileName } from "@/shared/components/file-glyph";
 import { ConfirmDialog } from "@/shared/components/confirm-dialog";
-import { clockTime, plural, timeAgo } from "../format";
+import { plural } from "../format";
 
 const fileUrl = (file: PrintFile) => `/api/files/${file.id}`;
 /** 44px tall on phones, the default 36px from sm up. */
@@ -159,13 +160,7 @@ export function TicketWorkspace({ ticket, initialFiles }: { ticket: Ticket; init
             <h1 className="font-mono text-3xl font-bold tracking-tight">{ticket.ticket_code}</h1>
             {allDone && <StatusBadge status="done" />}
           </div>
-          <p className="text-sm text-pretty break-words text-muted-foreground">
-            <span className="font-medium text-foreground">{name}</span>
-            {ticket.contact && <>{" · "}<span className="text-foreground">{ticket.contact}</span></>}
-            {" · "}submitted {clockTime(ticket.created_at)} ({timeAgo(ticket.created_at)} ago)
-            {" · "}
-            {plural(printable.length, "document")}, {plural(totalCopies, "copy", "copies")}
-          </p>
+          <TicketDetails ticket={ticket} name={name} documents={printable.length} copies={totalCopies} printed={doneCount} />
           {draft !== null && (
             <form
               className="flex max-w-md flex-wrap items-center gap-2"
