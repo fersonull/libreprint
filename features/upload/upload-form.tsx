@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useRef } from "react";
+import React, { useEffect, useState, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { X, AlertCircle, Ticket as TicketIcon } from "lucide-react";
 import { useI18n } from "@/shared/lib/i18n";
@@ -21,6 +21,7 @@ import { FileList } from "./file-list";
 import { FileName } from "@/shared/components/file-glyph";
 import { PrintSettings } from "./print-settings";
 import { SheetPreview } from "./sheet-preview";
+import { clearDraft, loadDraft, saveDraft } from "./draft";
 import { MAX_FILE_SIZE_BYTES, MAX_TOTAL_UPLOAD_BYTES, RETENTION_DAYS } from "./limits";
 
 export type PaperSize = "Short (Letter)" | "A4" | "Long (Legal)" | "A3";
@@ -56,6 +57,34 @@ export function UploadForm() {
   // Alert confirmation dialog for clearing files
   const [confirmClearOpen, setConfirmClearOpen] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
+
+  // What was typed and chosen survives a refresh, and is not shown to the next shop.
+  const [restored, setRestored] = useState(false);
+  useEffect(() => {
+    let alive = true;
+    loadDraft(shop.id).then((draft) => {
+      if (!alive) return;
+      if (draft) {
+        // Only into a form still untouched, so a fast typist is not overwritten.
+        setClientName((name) => name || draft.clientName);
+        setFileList((list) => (list.length > 0 ? list : draft.files));
+        setSelectedId((id) => id ?? draft.selectedId);
+      }
+      setRestored(true);
+    });
+    return () => {
+      alive = false;
+    };
+  }, [shop.id]);
+
+  useEffect(() => {
+    if (!restored) return;
+    const wait = setTimeout(() => {
+      if (fileList.length === 0 && !clientName.trim()) void clearDraft(shop.id);
+      else void saveDraft(shop.id, { clientName, files: fileList, selectedId });
+    }, 400);
+    return () => clearTimeout(wait);
+  }, [restored, shop.id, clientName, fileList, selectedId]);
 
   const handleFiles = (incomingFiles: FileList | null) => {
     if (!incomingFiles || incomingFiles.length === 0) return;
@@ -199,6 +228,13 @@ export function UploadForm() {
         throw new Error(data.error || t("upload_failed"));
       }
 
+      // The form stays mounted behind the ticket page, so it is emptied here; the next visit starts fresh.
+      setFileList([]);
+      setSelectedId(null);
+      setClientName("");
+      setAgreed(false);
+      setIsSubmitting(false);
+      void clearDraft(shop.id);
       router.push(shop.ticketHref(data.ticketCode || data.ticketId));
     } catch (err: unknown) {
       // fetch throws a TypeError when the shop cannot be reached at all.

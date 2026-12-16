@@ -1,8 +1,4 @@
-"use client";
-
-import { HowToGuide } from "@/features/how-to";
-import { ForShop } from "../../shop";
-
+// Drawn by the shell in web/shell.tsx, which keeps each page alive while the next is shown.
 export default function Page() {
-  return <ForShop>{() => <HowToGuide />}</ForShop>;
+  return null;
 }

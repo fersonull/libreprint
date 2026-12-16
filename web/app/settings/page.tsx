@@ -1,12 +1,4 @@
-"use client";
-
-import { SettingsPage } from "@/features/settings";
-import { ForAnyShop } from "../../shop";
-
+// Drawn by the shell in web/shell.tsx, which keeps each page alive while the next is shown.
 export default function Page() {
-  return (
-    <ForAnyShop>
-      <SettingsPage />
-    </ForAnyShop>
-  );
+  return null;
 }
