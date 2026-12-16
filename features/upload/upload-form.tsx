@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { X, AlertCircle, Ticket as TicketIcon } from "lucide-react";
 import { useI18n } from "@/shared/lib/i18n";
 import { shopFetch, useShop } from "@/shared/lib/shop";
+import { toast, Toaster } from "@/shared/components/toast";
 import { ConfirmDialog } from "@/shared/components/confirm-dialog";
 import { cn } from "@/shared/lib/utils";
 import { Alert, AlertAction, AlertDescription } from "@/shared/components/ui/alert";
@@ -45,6 +46,8 @@ export function UploadForm() {
 
   const [clientName, setClientName] = useState("");
   const [agreed, setAgreed] = useState(false);
+  const [consentMissing, setConsentMissing] = useState(false);
+  const consentRef = useRef<HTMLInputElement>(null);
   const [fileList, setFileList] = useState<UploadFileItem[]>([]);
   const [isDragging, setIsDragging] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -147,7 +150,9 @@ export function UploadForm() {
     }
 
     if (!agreed) {
-      setErrorMessage(t("privacy_required"));
+      setConsentMissing(true);
+      toast(t("privacy_required"), "error");
+      consentRef.current?.focus();
       return;
     }
 
@@ -262,6 +267,7 @@ export function UploadForm() {
   return (
     <form
       onSubmit={handleSubmit}
+      noValidate
       className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-6"
     >
       {/* Left: who is printing, and what */}
@@ -299,12 +305,16 @@ export function UploadForm() {
             />
             <FieldDescription id="clientName-hint">{t("name_hint")}</FieldDescription>
           </Field>
-          <label className="mt-4 flex cursor-pointer items-start gap-3 text-sm text-muted-foreground">
+          <label className={cn("mt-4 flex cursor-pointer items-start gap-3 rounded-md text-sm", consentMissing ? "text-destructive" : "text-muted-foreground")}>
             <input
+              ref={consentRef}
               type="checkbox"
               checked={agreed}
-              onChange={(e) => setAgreed(e.target.checked)}
-              required
+              onChange={(e) => {
+                setAgreed(e.target.checked);
+                setConsentMissing(false);
+              }}
+              aria-invalid={consentMissing}
               className="mt-0.5 size-5 shrink-0 accent-current"
             />
             <span>{t("privacy_consent").replace("{days}", String(RETENTION_DAYS))}</span>
@@ -428,6 +438,8 @@ export function UploadForm() {
         {/* Solid behind the button: a disabled one is see-through. */}
         <div className="pointer-events-auto mx-auto max-w-2xl rounded-full bg-background">{submitButton("w-full")}</div>
       </div>
+
+      <Toaster />
 
       <ConfirmDialog
         isOpen={confirmClearOpen}
