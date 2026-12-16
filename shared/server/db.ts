@@ -6,6 +6,8 @@ export interface Ticket {
   id: string;
   ticket_code: string;
   client_name: string;
+  /** Any way to reach the customer (phone, email, a messenger name). Only staff are given it. */
+  contact?: string | null;
   created_at: number;
 }
 
@@ -184,6 +186,7 @@ function initSchema(db: DatabaseAdapter) {
     // Each notification goes out once per ticket, even if staff flip statuses back and forth.
     "ALTER TABLE tickets ADD COLUMN notified_printing_at INTEGER;",
     "ALTER TABLE tickets ADD COLUMN notified_ready_at INTEGER;",
+    "ALTER TABLE tickets ADD COLUMN contact TEXT;",
   ];
 
   for (const sql of migrations) {

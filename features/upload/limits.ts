@@ -1,4 +1,5 @@
 export const MAX_FILE_SIZE_BYTES = 50 * 1024 * 1024;
 export const MAX_TOTAL_UPLOAD_BYTES = 100 * 1024 * 1024;
 export const MAX_UPLOAD_REQUEST_BYTES = MAX_TOTAL_UPLOAD_BYTES + 5 * 1024 * 1024;
+export const MAX_CONTACT_LENGTH = 100;
 export const RETENTION_DAYS = 5;

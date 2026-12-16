@@ -5,7 +5,7 @@ import { saveFile } from "@/shared/server/storage";
 import { printOptionsError, type FileOptions } from "@/shared/server/print-options";
 import { emitStatusUpdate } from "@/shared/server/live-updates";
 import { notifyStaffNewTicket } from "@/shared/server/push";
-import { MAX_FILE_SIZE_BYTES, MAX_TOTAL_UPLOAD_BYTES, MAX_UPLOAD_REQUEST_BYTES } from "../limits";
+import { MAX_CONTACT_LENGTH, MAX_FILE_SIZE_BYTES, MAX_TOTAL_UPLOAD_BYTES, MAX_UPLOAD_REQUEST_BYTES } from "../limits";
 import { clientIp, isRateLimited } from "@/shared/server/rate-limit";
 import crypto from "crypto";
 
@@ -69,6 +69,13 @@ export async function POST(request: Request) {
         { error: "Client name is required." },
         { status: 400 }
       );
+    }
+
+    // Optional: any way to reach them. Old pages do not send it.
+    const contactRaw = formData.get("contact");
+    const contact = typeof contactRaw === "string" ? contactRaw.trim() : "";
+    if (contact.length > MAX_CONTACT_LENGTH) {
+      return NextResponse.json({ error: `Contact is limited to ${MAX_CONTACT_LENGTH} characters.` }, { status: 400 });
     }
 
     if (formData.get("privacyConsent") !== "yes") {
@@ -135,8 +142,8 @@ export async function POST(request: Request) {
 
     // Begin ticket insert
     db.prepare(
-      "INSERT INTO tickets (id, ticket_code, client_name, created_at) VALUES (?, ?, ?, ?)"
-    ).run(ticketId, ticketCode, clientName, now);
+      "INSERT INTO tickets (id, ticket_code, client_name, contact, created_at) VALUES (?, ?, ?, ?, ?)"
+    ).run(ticketId, ticketCode, clientName, contact || null, now);
 
     const savedFilesList = [];
 

@@ -4,7 +4,7 @@ import { TicketWorkspace } from "@/features/staff";
 
 export default async function StaffTicketPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const found = getTicketWithFiles(id);
+  const found = getTicketWithFiles(id, { withContact: true });
 
   if (!found) {
     return <TicketNotFound code={decodeURIComponent(id)} backHref="/staff/dashboard/print-desk" backLabel="Back to print desk" />;
