@@ -22,7 +22,7 @@ Runs on the shop's own machine and network; no accounts for customers, no cloud.
 - Statuses: queued, printing, done, cancelled. Live updates via server-sent events.
 
 ## Capabilities and Constraints
-- Upload PDF, DOCX, PNG, JPG; 50 MB per file, 100 MB total.
+- Upload printable files (PDF, Office/OpenDocument/iWork docs, spreadsheets, presentations, plain text, images); 50 MB per file, 100 MB total.
 - Per-file settings: paper size, copies, color/B&W, orientation, sidedness, page ranges; notes.
 - English and Filipino (EN/FIL toggle); light and dark themes.
 - Next.js 16 app router, Tailwind v4, lucide icons, recharts.

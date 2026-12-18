@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getDb, PrintFile } from "@/shared/server/db";
 import { getFilePath } from "@/shared/server/storage";
 import { isStaffAuthenticated } from "@/shared/server/staff-session";
+import { getSafeServeMeta } from "@/shared/lib/printable-files";
 import fs from "fs";
 
 export async function GET(
@@ -34,13 +35,16 @@ export async function GET(
     }
 
     const fileBuffer = fs.readFileSync(fullPath);
+    const { contentType, disposition } = getSafeServeMeta(fileRecord.file_name);
+    const asciiName = fileRecord.file_name.replace(/[^\x20-\x7E]/g, "_").replace(/["\\]/g, "_");
 
     return new Response(fileBuffer, {
       status: 200,
       headers: {
-        "Content-Type": fileRecord.file_type || "application/octet-stream",
+        "Content-Type": contentType,
         "Content-Length": fileBuffer.length.toString(),
-        "Content-Disposition": `inline; filename="${encodeURIComponent(fileRecord.file_name)}"`,
+        "Content-Disposition": `${disposition}; filename="${asciiName}"; filename*=UTF-8''${encodeURIComponent(fileRecord.file_name)}`,
+        "X-Content-Type-Options": "nosniff",
         "Cache-Control": "private, max-age=3600",
       },
     });

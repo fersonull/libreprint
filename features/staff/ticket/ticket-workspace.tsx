@@ -16,6 +16,7 @@ import { Spinner } from "@/shared/components/ui/spinner";
 import { StatusBadge, type PrintStatus } from "@/shared/components/status-badge";
 import { FileGlyph, FileName } from "@/shared/components/file-glyph";
 import { ConfirmDialog } from "@/shared/components/confirm-dialog";
+import { getPreviewKind } from "@/shared/lib/printable-files";
 import { plural } from "../format";
 
 const fileUrl = (file: PrintFile) => `/api/files/${file.id}`;
@@ -340,9 +341,8 @@ function DocumentPanel({
   const { t } = useI18n();
   const [editing, setEditing] = useState(false);
   const url = fileUrl(file);
-  const name = file.file_name.toLowerCase();
-  const isPdf = file.file_type === "application/pdf" || name.endsWith(".pdf");
-  const isImage = file.file_type.startsWith("image/") || /\.(png|jpe?g)$/.test(name);
+  const preview = getPreviewKind(file.file_name);
+  const isPdf = preview === "pdf";
   const active = file.status === "queued" || file.status === "printing";
   // Most phone browsers cannot show a PDF inside the page; there the Open button is the way in.
   const inlinePdf = useSyncExternalStore(noop, () => navigator.pdfViewerEnabled !== false, () => true);
@@ -430,18 +430,20 @@ function DocumentPanel({
       )}
 
       <div className="bg-muted/40 p-2 sm:p-4">
-        {isPdf && inlinePdf ? (
+        {preview === "pdf" && inlinePdf ? (
           <iframe src={`${url}#toolbar=1`} title={`Preview of ${file.file_name}`} className="h-[70vh] min-h-[420px] w-full rounded-md border bg-background" />
-        ) : isImage ? (
+        ) : preview === "image" ? (
           <div className="flex max-h-[70vh] items-center justify-center overflow-auto rounded-md border bg-background p-2">
             {/* eslint-disable-next-line @next/next/no-img-element -- private upload served by an auth route */}
             <img src={url} alt={file.file_name} className="max-h-[66vh] object-contain" />
           </div>
+        ) : preview === "text" ? (
+          <iframe src={url} title={`Preview of ${file.file_name}`} className="h-[70vh] min-h-[420px] w-full rounded-md border bg-background" />
         ) : (
           <div className="flex flex-col items-center gap-3 rounded-md border bg-background px-6 py-16 text-center">
             <FileGlyph fileName={file.file_name} className="scale-150" />
             <p className="mt-2 text-sm font-medium">{isPdf ? "This browser can't preview PDFs here" : "No preview for this file type"}</p>
-            <p className="max-w-xs text-xs text-muted-foreground">{isPdf ? "Open it in its own tab and print from there." : "Open it in its own tab and print from the browser or Word."}</p>
+            <p className="max-w-xs text-xs text-muted-foreground">{isPdf ? "Open it in its own tab and print from there." : "Open it to download and print from its app (Word, Excel, PowerPoint, Photos, etc.)."}</p>
           </div>
         )}
       </div>

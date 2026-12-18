@@ -24,6 +24,7 @@ import { PrintSettings } from "./print-settings";
 import { SheetPreview } from "./sheet-preview";
 import { clearDraft, loadDraft, saveDraft } from "./draft";
 import { MAX_CONTACT_LENGTH, MAX_FILE_SIZE_BYTES, MAX_TOTAL_UPLOAD_BYTES, RETENTION_DAYS } from "./limits";
+import { isPrintableFile, PRINTABLE_ACCEPT_ATTRIBUTE } from "@/shared/lib/printable-files";
 
 export type PaperSize = "Short (Letter)" | "A4" | "Long (Legal)" | "A3";
 export type Orientation = "portrait" | "landscape";
@@ -93,15 +94,13 @@ export function UploadForm() {
     if (!incomingFiles || incomingFiles.length === 0) return;
     setErrorMessage(null);
 
-    const allowed = [".pdf", ".docx", ".doc", ".png", ".jpg", ".jpeg"];
     const validItems: UploadFileItem[] = [];
     const rejected: string[] = [];
     const errors: string[] = [];
     let totalSize = fileList.reduce((total, item) => total + item.file.size, 0);
 
     Array.from(incomingFiles).forEach((file) => {
-      const ext = file.name.substring(file.name.lastIndexOf(".")).toLowerCase();
-      if (!allowed.includes(ext)) {
+      if (!isPrintableFile(file.name)) {
         rejected.push(file.name);
         return;
       }
@@ -416,7 +415,7 @@ export function UploadForm() {
               id="upload-files"
               type="file"
               multiple
-              accept=".pdf,.docx,.doc,.png,.jpg,.jpeg"
+              accept={PRINTABLE_ACCEPT_ATTRIBUTE}
               onChange={(e) => {
                 handleFiles(e.target.files);
                 e.currentTarget.value = "";
