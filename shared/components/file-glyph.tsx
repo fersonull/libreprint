@@ -1,10 +1,11 @@
 import React from "react";
+import { isImageFile } from "@/shared/lib/printable-files";
 
 /** A small folded-corner sheet with the file's extension printed on it. */
 export function FileGlyph({ fileName, className = "" }: { fileName: string; className?: string }) {
   const dot = fileName.lastIndexOf(".");
   const ext = (dot >= 0 ? fileName.slice(dot + 1) : "file").toUpperCase().slice(0, 4);
-  const isImage = ["PNG", "JPG", "JPEG"].includes(ext);
+  const isImage = isImageFile(fileName);
   return (
     <span className={`relative inline-flex h-11 w-9 shrink-0 ${className}`} aria-hidden="true">
       <svg viewBox="0 0 36 44" className="absolute inset-0 h-full w-full" fill="none">

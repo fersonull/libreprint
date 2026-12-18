@@ -9,7 +9,7 @@ No customer accounts, no cloud: files and the database stay on the shop's machin
 ## What it does
 
 **For customers**
-- Upload PDF, DOCX/DOC, PNG and JPG (50 MB per file, 100 MB per ticket).
+- Upload printable files — PDF, Word/Excel/PowerPoint, OpenDocument, iWork, plain text, and images (50 MB per file, 100 MB per ticket).
 - Set paper size, orientation, colour, sides, copies, page ranges and a note for each file, with a live sheet preview.
 - Get a claim ticket and follow its status live: queued, printing, ready for pickup.
 - Save the ticket as an image (with how-to-use steps) to show at the counter.

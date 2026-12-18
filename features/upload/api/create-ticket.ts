@@ -7,9 +7,8 @@ import { emitStatusUpdate } from "@/shared/server/live-updates";
 import { notifyStaffNewTicket } from "@/shared/server/push";
 import { MAX_CONTACT_LENGTH, MAX_FILE_SIZE_BYTES, MAX_TOTAL_UPLOAD_BYTES, MAX_UPLOAD_REQUEST_BYTES } from "../limits";
 import { clientIp, isRateLimited } from "@/shared/server/rate-limit";
+import { getPrintableFileInfo } from "@/shared/lib/printable-files";
 import crypto from "crypto";
-
-const ALLOWED_EXTENSIONS = new Set([".pdf", ".docx", ".doc", ".png", ".jpg", ".jpeg"]);
 async function readLimitedFormData(request: Request): Promise<FormData | null> {
   const reader = request.body?.getReader();
   if (!reader) return new FormData();
@@ -116,9 +115,9 @@ export async function POST(request: Request) {
       }
       const file = entry;
       uploadedFiles.push(file);
-      const ext = file.name.substring(file.name.lastIndexOf(".")).toLowerCase();
-      if (!ALLOWED_EXTENSIONS.has(ext)) {
-        return NextResponse.json({ error: `File "${file.name}" is not supported. Allowed formats: PDF, DOCX, DOC, PNG, JPG.` }, { status: 400 });
+      const fileInfo = getPrintableFileInfo(file.name);
+      if (!fileInfo) {
+        return NextResponse.json({ error: `File "${file.name}" is not a supported printable format.` }, { status: 400 });
       }
       if (file.size > MAX_FILE_SIZE_BYTES) {
         return NextResponse.json({ error: `File "${file.name}" exceeds the 50 MB per-file limit.` }, { status: 413 });
@@ -172,7 +171,7 @@ export async function POST(request: Request) {
         ticketId,
         originalName,
         fileName,
-        file.type || "application/octet-stream",
+        getPrintableFileInfo(originalName)?.mime ?? "application/octet-stream",
         file.size,
         copies,
         pages,

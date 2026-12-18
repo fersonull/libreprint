@@ -8,7 +8,7 @@ export const POSTER = { width: 794, height: 1123 };
 
 const STEPS = [
   ["I-scan ang A o B", "Buksan ang camera at itapat sa code.", "Scan A or B with your camera."],
-  ["I-upload ang file mo", "PDF, Word o picture. Hanggang 50 MB bawat isa, 100 MB lahat.", "PDF, Word or pictures. Up to 50 MB each, 100 MB total."],
+  ["I-upload ang file mo", "PDF, Office docs, larawan at iba pa. Hanggang 50 MB bawat isa, 100 MB lahat.", "PDF, Office docs, images & more. Up to 50 MB each, 100 MB total."],
   ["Itago ang ticket mo", "May code kang makukuha. I-screenshot ito.", "You get a code. Take a screenshot."],
   ["Kunin ang print", "Kapag ready na, ipakita ang code sa counter.", "When it is ready, show your code at the counter."],
 ];
