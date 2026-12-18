@@ -1,14 +1,17 @@
 "use client";
 
-import { Monitor, Moon, Sun } from "lucide-react";
+import Link from "next/link";
+import { ArrowRight, Monitor, Moon, Sun } from "lucide-react";
 import { InstallCta } from "@/shared/components/install-cta";
 import { Navbar } from "@/shared/components/navbar";
 import { SegmentedToggle } from "@/shared/components/segmented-toggle";
 import { LANGUAGES, useI18n } from "@/shared/lib/i18n";
+import { useShop } from "@/shared/lib/shop";
 import { useTheme } from "@/shared/lib/theme";
 
 export function SettingsPage() {
   const { t, lang, setLang } = useI18n();
+  const { aboutHref } = useShop();
   const { theme, setTheme } = useTheme();
 
   return (
@@ -38,6 +41,17 @@ export function SettingsPage() {
         />
 
         <InstallCta className="mt-8" />
+
+        <Link
+          href={aboutHref}
+          className="mt-4 flex items-center justify-between gap-3 rounded-xl bg-card px-4 py-3.5 transition-colors hover:bg-accent"
+        >
+          <div className="min-w-0">
+            <p className="text-sm font-semibold text-foreground">{t("about_settings_title")}</p>
+            <p className="text-[13px] text-pretty text-muted-foreground">{t("about_settings_body")}</p>
+          </div>
+          <ArrowRight className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+        </Link>
       </main>
     </div>
   );
