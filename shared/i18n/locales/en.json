@@ -272,5 +272,14 @@
   "about_staff_feat_5": "Full transaction history with CSV export",
   "about_staff_feat_6": "Shared local staff password protection",
   "about_footer_license": "Free and open source under Apache 2.0.",
-  "about_footer_github": "GitHub"
+  "about_footer_github": "GitHub",
+  "about_link_phone": "Customer phone",
+  "about_link_pc": "Shop PC · :1729",
+  "about_link_printer": "Counter printer",
+  "about_telemetry_port_label": "Local port",
+  "about_telemetry_port_val": "1729",
+  "about_telemetry_cloud_label": "Cloud storage",
+  "about_telemetry_cloud_val": "0 MB",
+  "about_telemetry_limit_label": "Max per ticket",
+  "about_telemetry_limit_val": "100 MB"
 }

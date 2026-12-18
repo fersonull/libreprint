@@ -249,5 +249,14 @@
   "about_staff_feat_5": "Buong kasaysayan ng transaksyon na may CSV export",
   "about_staff_feat_6": "Lokal na proteksyon gamit ang password ng staff",
   "about_footer_license": "Libre at open source sa ilalim ng Apache 2.0.",
-  "about_footer_github": "GitHub"
+  "about_footer_github": "GitHub",
+  "about_link_phone": "Phone ng customer",
+  "about_link_pc": "PC ng shop · :1729",
+  "about_link_printer": "Printer sa counter",
+  "about_telemetry_port_label": "Lokal na port",
+  "about_telemetry_port_val": "1729",
+  "about_telemetry_cloud_label": "Cloud storage",
+  "about_telemetry_cloud_val": "0 MB",
+  "about_telemetry_limit_label": "Limit bawat ticket",
+  "about_telemetry_limit_val": "100 MB"
 }

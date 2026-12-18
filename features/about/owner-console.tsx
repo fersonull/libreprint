@@ -2,10 +2,12 @@
 
 import type { CSSProperties } from "react";
 import { useEffect, useRef, useState } from "react";
+import { AnimatePresence, motion } from "motion/react";
 import { Check, Copy, Terminal } from "lucide-react";
 import { CounterBell } from "@/shared/components/illustrations";
 import { Button } from "@/shared/components/ui/button";
 import { useI18n } from "@/shared/lib/i18n";
+import { EASE_OUT, Reveal, StaggerGroup, StaggerItem } from "./motion-primitives";
 
 const INSTALL_CMD = "iwr -useb https://raw.githubusercontent.com/fersonull/libreprint/main/scripts/install.ps1 | iex";
 
@@ -121,8 +123,9 @@ const DARK_ILL_VARS = {
 const MONO_CLASS = "[font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace]";
 
 /**
- * Full-bleed dark section for shop owners: copyable PowerShell installer,
- * interactive CLI output preview, 4-step setup sequence, and counter specs.
+ * Full-bleed Starlink-inspired OLED-dark hardware/console band for shop owners:
+ * telemetry readouts, copyable PowerShell installer, sliding-pill CLI previewer,
+ * and 4-step setup timeline.
  */
 export function OwnerConsole() {
   const { t } = useI18n();
@@ -164,6 +167,12 @@ export function OwnerConsole() {
     { title: t("about_owner_step_4_title"), body: t("about_owner_step_4_body") },
   ];
 
+  const telemetry = [
+    { label: t("about_telemetry_port_label"), value: t("about_telemetry_port_val") },
+    { label: t("about_telemetry_cloud_label"), value: t("about_telemetry_cloud_val") },
+    { label: t("about_telemetry_limit_label"), value: t("about_telemetry_limit_val") },
+  ];
+
   return (
     <section
       id="shop-owners"
@@ -171,7 +180,7 @@ export function OwnerConsole() {
     >
       <div className="mx-auto w-full max-w-5xl px-4 sm:px-6">
         {/* Heading + CounterBell */}
-        <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+        <Reveal className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <p className="text-xs font-semibold text-[#a2a2aa]">{t("about_owners_eyebrow")}</p>
             <h2 className="mt-2 text-[clamp(1.75rem,3.4vw,2.6rem)] leading-[1.08] font-[650] tracking-[-0.025em] text-balance">
@@ -184,10 +193,22 @@ export function OwnerConsole() {
           <div style={DARK_ILL_VARS} className="shrink-0 self-start sm:self-end">
             <CounterBell className="w-28 sm:w-32" />
           </div>
-        </div>
+        </Reveal>
+
+        {/* Starlink-inspired tabular telemetry readout strip */}
+        <StaggerGroup className="mt-8 grid grid-cols-3 divide-x divide-white/10 rounded-2xl border border-white/10 bg-[#141417]">
+          {telemetry.map((item) => (
+            <StaggerItem key={item.label} className="px-4 py-3.5 sm:px-6 sm:py-4">
+              <p className="text-[11px] font-medium text-[#a2a2aa] sm:text-xs">{item.label}</p>
+              <p className={`${MONO_CLASS} mt-1 text-lg font-semibold tracking-tight text-[#f4f4f5] sm:text-2xl`}>
+                {item.value}
+              </p>
+            </StaggerItem>
+          ))}
+        </StaggerGroup>
 
         {/* One-line PowerShell installer */}
-        <div className="mt-8 rounded-2xl border border-white/10 bg-[#17171a] p-5 sm:p-6">
+        <Reveal delay={0.05} className="mt-4 rounded-2xl border border-white/10 bg-[#17171a] p-5 sm:p-6">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <Terminal className="size-4 text-[#ffc83d]" aria-hidden="true" />
@@ -205,17 +226,28 @@ export function OwnerConsole() {
               onClick={copyCommand}
               className="h-11 shrink-0 bg-[#ffbe1a] px-4 font-semibold text-[#101012] transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:bg-[#ffc83d] active:scale-[0.97] motion-reduce:transition-none sm:h-9"
             >
-              {copied ? <Check data-icon="inline-start" aria-hidden="true" /> : <Copy data-icon="inline-start" aria-hidden="true" />}
-              {t(copied ? "about_copied" : "about_copy_cmd")}
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.span
+                  key={copied ? "copied" : "copy"}
+                  initial={{ opacity: 0, scale: 0.85 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.85 }}
+                  transition={{ duration: 0.14, ease: EASE_OUT }}
+                  className="inline-flex items-center gap-1.5"
+                >
+                  {copied ? <Check className="size-4" aria-hidden="true" /> : <Copy className="size-4" aria-hidden="true" />}
+                  {t(copied ? "about_copied" : "about_copy_cmd")}
+                </motion.span>
+              </AnimatePresence>
             </Button>
           </div>
 
           <p className="mt-3 text-[13px] leading-relaxed text-pretty text-[#a2a2aa]">{t("about_install_note")}</p>
-        </div>
+        </Reveal>
 
         {/* Interactive CLI Previewer + 4-step sequence */}
         <div className="mt-12 grid gap-10 lg:grid-cols-[1.08fr_0.92fr] lg:gap-12">
-          <div>
+          <Reveal>
             <h3 className="text-lg font-[650] tracking-[-0.015em] text-[#f4f4f5]">{t("about_cli_title")}</h3>
             <p className="mt-1 text-sm text-[#a2a2aa]">{t("about_cli_hint")}</p>
 
@@ -229,13 +261,19 @@ export function OwnerConsole() {
                     role="tab"
                     aria-selected={active}
                     onClick={() => setSelectedCli(item.id)}
-                    className={`${MONO_CLASS} h-9 rounded-full px-3 text-xs font-medium transition-[background-color,color,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.97] motion-reduce:transition-none ${
-                      active
-                        ? "bg-[#f4f4f5] text-[#101012]"
-                        : "bg-[#1b1b1f] text-[#a2a2aa] hover:bg-[#232327] hover:text-[#f4f4f5]"
+                    className={`${MONO_CLASS} relative h-9 rounded-full px-3 text-xs font-medium transition-colors duration-150 active:scale-[0.97] motion-reduce:transition-none ${
+                      active ? "text-[#101012]" : "bg-[#1b1b1f] text-[#a2a2aa] hover:bg-[#232327] hover:text-[#f4f4f5]"
                     }`}
                   >
-                    {item.cmd}
+                    {active && (
+                      <motion.span
+                        layoutId="about-cli-pill"
+                        transition={{ type: "spring", stiffness: 420, damping: 34 }}
+                        className="absolute inset-0 rounded-full bg-[#f4f4f5]"
+                        aria-hidden="true"
+                      />
+                    )}
+                    <span className="relative z-10">{item.cmd}</span>
                   </button>
                 );
               })}
@@ -246,33 +284,45 @@ export function OwnerConsole() {
                 <span className={`${MONO_CLASS} text-xs text-[#a2a2aa]`}>PS C:\&gt; {activeCli.cmd}</span>
                 <span className="text-[11px] text-[#a2a2aa]">{t("about_console_hint")}</span>
               </div>
-              <pre key={activeCli.id} className={`${MONO_CLASS} howto-in overflow-x-auto text-xs leading-6`}>
-                {activeCli.lines.map((line, idx) => (
-                  <div
-                    key={idx}
-                    className={
-                      line.tone === "ok"
-                        ? "text-[#4ade80]"
-                        : line.tone === "warn"
-                          ? "text-[#ffc83d]"
-                          : "text-[#d4d4d8]"
-                    }
-                  >
-                    {line.text}
-                  </div>
-                ))}
-              </pre>
+              <AnimatePresence mode="wait">
+                <motion.pre
+                  key={activeCli.id}
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.14 }}
+                  className={`${MONO_CLASS} overflow-x-auto text-xs leading-6`}
+                >
+                  {activeCli.lines.map((line, idx) => (
+                    <motion.div
+                      key={idx}
+                      initial={{ opacity: 0, y: 4 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.22, delay: idx * 0.035, ease: EASE_OUT }}
+                      className={
+                        line.tone === "ok"
+                          ? "text-[#4ade80]"
+                          : line.tone === "warn"
+                            ? "text-[#ffc83d]"
+                            : "text-[#d4d4d8]"
+                      }
+                    >
+                      {line.text}
+                    </motion.div>
+                  ))}
+                </motion.pre>
+              </AnimatePresence>
               <p className="mt-3 border-t border-white/10 pt-3 text-sm text-pretty text-[#a2a2aa]">
                 {t(activeCli.descKey)}
               </p>
             </div>
-          </div>
+          </Reveal>
 
           {/* 4-step setup sequence */}
           <div>
-            <ol className="divide-y divide-white/10 border-t border-white/10">
+            <StaggerGroup as="ol" className="divide-y divide-white/10 border-t border-white/10">
               {ownerSteps.map((step, i) => (
-                <li key={i} className="grid grid-cols-[2rem_1fr] gap-3 py-4">
+                <StaggerItem as="li" key={i} className="grid grid-cols-[2rem_1fr] gap-3 py-4">
                   <span className={`${MONO_CLASS} pt-0.5 text-xs font-semibold text-[#ffc83d]`}>
                     0{i + 1}
                   </span>
@@ -280,12 +330,12 @@ export function OwnerConsole() {
                     <h4 className="text-[15px] font-semibold text-[#f4f4f5]">{step.title}</h4>
                     <p className="mt-1 text-sm leading-relaxed text-pretty text-[#a2a2aa]">{step.body}</p>
                   </div>
-                </li>
+                </StaggerItem>
               ))}
-            </ol>
+            </StaggerGroup>
 
             {/* Staff desk spec list */}
-            <div className="mt-6 rounded-xl border border-white/10 bg-[#17171a] p-5">
+            <Reveal delay={0.08} className="mt-6 rounded-xl border border-white/10 bg-[#17171a] p-5">
               <h3 className="text-sm font-semibold text-[#f4f4f5]">{t("about_staff_features_title")}</h3>
               <ul className="mt-3 grid gap-2 sm:grid-cols-2">
                 {STAFF_FEATURE_KEYS.map((key) => (
@@ -295,7 +345,7 @@ export function OwnerConsole() {
                   </li>
                 ))}
               </ul>
-            </div>
+            </Reveal>
           </div>
         </div>
       </div>
