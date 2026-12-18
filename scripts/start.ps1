@@ -14,7 +14,7 @@
 #   LIBREPRINT_DIR        project folder              (default: this script's folder, else C:\Dev\printqueue)
 #   LIBREPRINT_ZROK_NAME  reserved zrok name           (default: libreprint)
 #   LIBREPRINT_ZROK       path to zrok2.exe / zrok.exe, or "none" (default: found on PATH, else C:\zrok2\zrok2.exe)
-#   LIBREPRINT_PORT       port for the shop app       (default: 3000)
+#   LIBREPRINT_PORT       port for the shop app       (default: 1729)
 #
 # Shops set up with scripts\install.ps1 use the "libreprint" command, which calls this.
 
@@ -24,7 +24,7 @@
   $saved = $null
   $savedFile = Join-Path $env:LOCALAPPDATA "libreprint\config.json"
   if (Test-Path $savedFile) { try { $saved = ConvertFrom-Json (Get-Content $savedFile -Raw) } catch {} }
-  $port = if ($env:LIBREPRINT_PORT) { [int]$env:LIBREPRINT_PORT } elseif ($saved.port) { [int]$saved.port } else { 3000 }
+  $port = if ($env:LIBREPRINT_PORT) { [int]$env:LIBREPRINT_PORT } elseif ($saved.port) { [int]$saved.port } else { 1729 }
 
   function Say($text, $color = "Gray") { Write-Host "  $text" -ForegroundColor $color }
   function Fail($text) { Write-Host "  $text" -ForegroundColor Red; Write-Host ""; return }
@@ -106,7 +106,7 @@
     Say "Starting the server..."
     $env:PORT = "$port"
     Start-Process -FilePath "cmd.exe" -WorkingDirectory $dir -WindowStyle Hidden `
-      -ArgumentList "/c", "title libreprint server :$port && `"$bun`" run start > `"$logs\server.log`" 2>&1"
+      -ArgumentList "/c", "title libreprint server :$port && `"$bun`" run start -- -p $port > `"$logs\server.log`" 2>&1"
 
     $up = $false
     for ($i = 0; $i -lt 60 -and -not $up; $i++) {

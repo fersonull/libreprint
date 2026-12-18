@@ -55,7 +55,7 @@ function Get-Port {
   if ($env:LIBREPRINT_PORT) { return [int]$env:LIBREPRINT_PORT }
   $saved = (Get-Config).port
   if ($saved) { return [int]$saved }
-  return 3000
+  return 1729
 }
 function Get-ZrokName {
   $name = (Get-Config).zrokName

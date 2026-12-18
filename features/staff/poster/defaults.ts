@@ -25,7 +25,7 @@ export async function posterDefaults(host: string): Promise<PosterInfo> {
     shopName: process.env.LIBREPRINT_SHOP_NAME || entry?.name || "libreprint",
     wifiName: "",
     wifiPassword: "",
-    lanUrl: ip ? `http://${ip}:${process.env.PORT || 3000}/upload` : "",
+    lanUrl: ip ? `http://${ip}:${process.env.PORT || 1729}/upload` : "",
     // A listed shop gets the customer site's link; otherwise its own public one.
     onlineUrl: entry ? `${site}/upload?shop=${encodeURIComponent(entry.id)}` : zrokUrl && `${zrokUrl}/upload`,
   };

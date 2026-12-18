@@ -31,7 +31,7 @@ bun install
 bun run dev
 ```
 
-The dev server listens on all network interfaces, so phones on the same Wi-Fi can open `http://<this-computer's-IP>:3000`.
+The dev server listens on all network interfaces, so phones on the same Wi-Fi can open `http://<this-computer's-IP>:1729`.
 
 | Page | URL |
 |---|---|
