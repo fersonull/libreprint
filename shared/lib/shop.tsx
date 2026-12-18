@@ -15,7 +15,6 @@ export type Shop = {
   uploadHref: string;
   queueHref: string;
   howToHref: string;
-  aboutHref: string;
   settingsHref: string;
   /** No shop is chosen (the public site's list), so there are no shop pages to link to. */
   noShop?: boolean;
@@ -30,7 +29,6 @@ export const OWN_SHOP: Shop = {
   uploadHref: "/upload",
   queueHref: "/queue",
   howToHref: "/how-to",
-  aboutHref: "/about",
   settingsHref: "/settings",
   worker: { url: "/sw.js", scope: "/" },
 };

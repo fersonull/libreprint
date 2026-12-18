@@ -14,7 +14,6 @@ const toShop = ({ id, url }: ShopEntry): Shop => ({
   uploadHref: `/upload?shop=${id}`,
   queueHref: `/queue?shop=${id}`,
   howToHref: `/how-to?shop=${id}`,
-  aboutHref: `/about?shop=${id}`,
   settingsHref: `/settings?shop=${id}`,
   worker: { url: `/sw.js?shop=${id}`, scope: `/n/${id}/` },
 });

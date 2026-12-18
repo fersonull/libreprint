@@ -72,16 +72,11 @@ export function HomeView() {
       <PullToRefresh />
       <header className="flex h-16 items-center justify-between">
         <LibrePrintLogo size={26} />
-        <div className="flex items-center gap-1.5">
-          <Button asChild variant="ghost" className="h-10 px-3 text-sm font-semibold text-muted-foreground hover:text-foreground">
-            <Link href="/about">{t("about_nav")}</Link>
-          </Button>
-          <Button asChild variant="ghost" size="icon" className="size-10">
-            <Link href="/settings" aria-label={t("settings_title")} title={t("settings_title")}>
-              <Settings aria-hidden="true" />
-            </Link>
-          </Button>
-        </div>
+        <Button asChild variant="ghost" size="icon" className="size-10">
+          <Link href="/settings" aria-label={t("settings_title")} title={t("settings_title")}>
+            <Settings aria-hidden="true" />
+          </Link>
+        </Button>
       </header>
       <main className="pt-8">
         <h1 className="mb-6 text-[22px] font-[650] tracking-[-0.02em]">{t("shop_choose")}</h1>
@@ -91,15 +86,6 @@ export function HomeView() {
             <ShopRow key={entry.id} {...entry} lastUsed={entry.id === last} ready={last !== undefined} />
           ))}
         </ul>
-        <div className="mt-8 border-t border-border pt-5">
-          <Link
-            href="/about#shop-owners"
-            className="inline-flex items-center gap-1.5 text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground"
-          >
-            {t("about_home_owner_cta")}
-            <ArrowRight className="size-4" aria-hidden="true" />
-          </Link>
-        </div>
       </main>
     </div>
   );
