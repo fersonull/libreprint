@@ -5,6 +5,7 @@ import { usePathname, useSearchParams } from "next/navigation";
 import { NavbarHosted, SiteNavbar } from "@/shared/components/navbar";
 import { ForAnyShop, ShopIdProvider, Waiting } from "./shop";
 import { HomeView } from "./views/home";
+import { AboutView } from "./views/about";
 import { HowToView } from "./views/how-to";
 import { QueueTab } from "./views/queue";
 import { SettingsView } from "./views/settings";
@@ -17,6 +18,7 @@ const VIEWS = {
   "/queue": QueueTab,
   "/ticket": TicketTab,
   "/how-to": HowToView,
+  "/about": AboutView,
   "/settings": SettingsView,
 } as const;
 type Path = keyof typeof VIEWS;
