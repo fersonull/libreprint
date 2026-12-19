@@ -195,15 +195,26 @@ export function useNewShops() {
  */
 export function useOnline(shop: Shop, live = false) {
   const [online, setOnline] = useState<boolean | null>(null);
+  const [inLine, setInLine] = useState<number | null>(null);
   const [round, setRound] = useState(0);
 
   useEffect(() => {
     let alive = true;
     shopFetch(shop, "/api/queue", { signal: AbortSignal.timeout(6000) })
       // An error or warning page is not the app.
-      .then((res) => res.ok && (res.headers.get("content-type") ?? "").includes("json"))
-      .catch(() => false)
-      .then((up) => alive && setOnline(up));
+      .then(async (res) => {
+        if (!res.ok || !(res.headers.get("content-type") ?? "").includes("json")) {
+          return { up: false, total: null as number | null };
+        }
+        const data = (await res.json().catch(() => null)) as { total?: unknown } | null;
+        return { up: true, total: typeof data?.total === "number" ? data.total : null };
+      })
+      .catch(() => ({ up: false, total: null as number | null }))
+      .then(({ up, total }) => {
+        if (!alive) return;
+        setOnline(up);
+        setInLine(total);
+      });
     return () => {
       alive = false;
     };
@@ -217,7 +228,8 @@ export function useOnline(shop: Shop, live = false) {
 
   const recheck = useCallback(() => {
     setOnline(null);
+    setInLine(null);
     setRound((n) => n + 1);
   }, []);
-  return { online, recheck };
+  return { online, inLine, recheck };
 }

@@ -1,8 +1,12 @@
 "use client";
 
 import { HowToGuide } from "@/features/how-to";
-import { ForShop } from "../shop";
+import { ForAnyShop } from "../shop";
 
 export function HowToView() {
-  return <ForShop>{() => <HowToGuide />}</ForShop>;
+  return (
+    <ForAnyShop>
+      <HowToGuide />
+    </ForAnyShop>
+  );
 }
