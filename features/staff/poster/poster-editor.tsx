@@ -9,8 +9,9 @@ import { Button } from "@/shared/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/shared/components/ui/card";
 import { Input } from "@/shared/components/ui/input";
 import { Spinner } from "@/shared/components/ui/spinner";
+import { SegmentedToggle } from "@/shared/components/segmented-toggle";
 import { sameHost, type PosterInfo } from "./info";
-import { POSTER, PosterTemplate } from "./poster-template";
+import { POSTER, PosterTemplate, type Only } from "./poster-template";
 
 const KEY = "libreprint:poster";
 const CHANGED = "libreprint:poster-changed";
@@ -51,12 +52,21 @@ function parse(text: string | null): Partial<PosterInfo> {
   }
 }
 
-const FIELDS: { key: keyof PosterInfo; label: string; max: number; hint?: string }[] = [
+type Kind = "full" | Only;
+const KINDS: { value: Kind; label: string }[] = [
+  { value: "full", label: "Full poster" },
+  { value: "lan", label: "Walk-in QR" },
+  { value: "online", label: "Online QR" },
+];
+const FILE: Record<Kind, string> = { full: "poster", lan: "walk-in-qr", online: "online-qr" };
+
+/** `only` marks a field that one of the single codes does not show. */
+const FIELDS: { key: keyof PosterInfo; label: string; max: number; hint?: string; only?: Only }[] = [
   { key: "shopName", label: "Shop name", max: 40 },
-  { key: "wifiName", label: "Wi-Fi name", max: 32, hint: "Left empty, the poster has a line to write on." },
-  { key: "wifiPassword", label: "Wi-Fi password", max: 63, hint: "Anyone who sees the poster can read it." },
-  { key: "lanUrl", label: "Link on the shop's Wi-Fi", max: 120, hint: "Works on the same Wi-Fi only. Empty to leave this way off." },
-  { key: "onlineUrl", label: "Link from the internet", max: 120, hint: "Empty to leave this way off." },
+  { key: "wifiName", only: "lan", label: "Wi-Fi name", max: 32, hint: "Left empty, the poster has a line to write on." },
+  { key: "wifiPassword", only: "lan", label: "Wi-Fi password", max: 63, hint: "Anyone who sees the poster can read it." },
+  { key: "lanUrl", only: "lan", label: "Link on the shop's Wi-Fi", max: 120, hint: "Works on the same Wi-Fi only. Empty to leave this way off." },
+  { key: "onlineUrl", only: "online", label: "Link from the internet", max: 120, hint: "Empty to leave this way off." },
 ];
 
 export function PosterEditor({ defaults }: { defaults: PosterInfo }) {
@@ -64,6 +74,10 @@ export function PosterEditor({ defaults }: { defaults: PosterInfo }) {
   const info = { ...defaults, ...edits };
   const posterRef = useRef<HTMLDivElement>(null);
   const [saving, setSaving] = useState(false);
+  const [kind, setKind] = useState<Kind>("full");
+  const only = kind === "full" ? undefined : kind;
+  // A single code with no link would be an empty page.
+  const empty = !!only && !info[only === "lan" ? "lanUrl" : "onlineUrl"].trim();
   const [scale, setScale] = useState(0);
   // The router can give this PC a new address, which makes a printed one useless.
   const staleLan = !!defaults.lanUrl && !!info.lanUrl.trim() && !sameHost(info.lanUrl, defaults.lanUrl);
@@ -82,7 +96,7 @@ export function PosterEditor({ defaults }: { defaults: PosterInfo }) {
       await document.fonts.ready;
       // 3.125 × 96 dpi = 300 dpi.
       const image = await toPng(posterRef.current!, { ...POSTER, pixelRatio: 3.125 });
-      await deliverImage(image, "libreprint-poster.png", `${info.shopName} poster`);
+      await deliverImage(image, `libreprint-${FILE[kind]}.png`, `${info.shopName} poster`);
     } catch (error) {
       console.error("Failed to save the poster:", error);
       toast("Couldn't make the image. Try again.", "error");
@@ -97,7 +111,7 @@ export function PosterEditor({ defaults }: { defaults: PosterInfo }) {
           <h1 className="text-[22px] font-[650] tracking-[-0.02em]">Poster</h1>
           <p className="text-sm text-muted-foreground">Print it on A4 and put it on the wall.</p>
         </div>
-        <Button type="button" onClick={download} disabled={saving}>
+        <Button type="button" onClick={download} disabled={saving || empty}>
           {saving ? <Spinner data-icon="inline-start" /> : <Download data-icon="inline-start" aria-hidden="true" />}
           Download
         </Button>
@@ -110,7 +124,9 @@ export function PosterEditor({ defaults }: { defaults: PosterInfo }) {
             <CardDescription>Changes are remembered on this device.</CardDescription>
           </CardHeader>
           <CardContent>
-            {FIELDS.map(({ key, label, max, hint }) => (
+            <SegmentedToggle label="What to print" value={kind} onChange={setKind} options={KINDS} />
+            {empty && <p role="alert" className="text-xs text-destructive">Add the link below to make this code.</p>}
+            {FIELDS.filter((field) => !only || !field.only || field.only === only).map(({ key, label, max, hint }) => (
               <label key={key} className="flex flex-col gap-1.5 text-[13px] font-semibold text-muted-foreground">
                 {label}
                 <Input className="font-normal text-foreground" value={info[key]} maxLength={max} autoComplete="off" onChange={(e) => write({ ...edits, [key]: e.target.value })} />
@@ -135,7 +151,7 @@ export function PosterEditor({ defaults }: { defaults: PosterInfo }) {
         <div className="w-full max-w-xl justify-self-center">
           <div ref={fit} className="overflow-hidden rounded-lg border" style={{ height: POSTER.height * scale }}>
             <div className="origin-top-left" style={{ width: POSTER.width, transform: `scale(${scale})` }}>
-              <PosterTemplate ref={posterRef} info={info} />
+              <PosterTemplate ref={posterRef} info={info} only={only} />
             </div>
           </div>
         </div>
