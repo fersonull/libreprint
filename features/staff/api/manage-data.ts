@@ -4,6 +4,7 @@ import { emitStatusUpdate } from "@/shared/server/live-updates";
 import { printOptionsError, type FileOptions } from "@/shared/server/print-options";
 import { deleteFile } from "@/shared/server/storage";
 import { RETENTION_DAYS } from "@/features/upload/limits";
+import { recordDocuments } from "../records";
 
 // proxy.ts lets only signed-in staff reach /api/staff.
 
@@ -21,9 +22,13 @@ function changed(ticketId: string, fileId = "") {
   emitStatusUpdate({ ticketId, fileId, status: "queued", changed: true });
 }
 
-/** The records first: a file that outlives its record only wastes space, the reverse breaks the order. */
+/**
+ * The history first, so nothing is deleted uncounted. Then the rows: a file that outlives its row only
+ * wastes space, the reverse breaks the order.
+ */
 async function removeTicket(id: string) {
   const files = filesOf(id);
+  recordDocuments("ticket", id);
   getDb().prepare("DELETE FROM tickets WHERE id = ?").run(id); // documents and subscriptions cascade
   changed(id);
   for (const file of files) await deleteFile(file.file_path);
@@ -84,6 +89,7 @@ export const file = {
       await removeTicket(found.ticket_id);
       return ok({ ticketRemoved: true });
     }
+    recordDocuments("file", id);
     getDb().prepare("DELETE FROM print_files WHERE id = ?").run(id);
     changed(found.ticket_id, id);
     await deleteFile(found.file_path);

@@ -36,6 +36,9 @@ export function TransactionsTable({
     <div className="flex flex-col gap-6">
       <header>
         <h1 className="text-[22px] font-[650] tracking-[-0.02em]">Transactions</h1>
+        <p className="text-sm text-pretty text-muted-foreground">
+          Deleted orders stay listed without names or files. Monthly copies are in data\records, inside the libreprint folder.
+        </p>
       </header>
 
       <TicketFilters
@@ -90,11 +93,15 @@ export function TransactionsTable({
               {list.rows.map((row) => (
                   <TableRow key={row.id}>
                     <TableCell className="pl-4 sm:pl-6">
-                      <Link href={`/staff/dashboard/${row.id}`} className="font-mono font-semibold hover:underline underline-offset-4">
-                        {row.ticket_code}
-                      </Link>
+                      {row.deleted ? (
+                        <span className="font-mono font-semibold text-muted-foreground">{row.ticket_code}</span>
+                      ) : (
+                        <Link href={`/staff/dashboard/${row.id}`} className="font-mono font-semibold hover:underline underline-offset-4">
+                          {row.ticket_code}
+                        </Link>
+                      )}
                     </TableCell>
-                    <TableCell className="max-w-56 truncate">{row.client_name}</TableCell>
+                    <TableCell className="max-w-56 truncate">{row.deleted ? <span className="text-muted-foreground">Deleted</span> : row.client_name}</TableCell>
                     <TableCell className="hidden text-muted-foreground tabular-nums sm:table-cell">{dateTime(row.created_at)}</TableCell>
                     <TableCell className="hidden text-right font-mono tabular-nums md:table-cell">{row.file_count}</TableCell>
                     <TableCell className="pr-4 sm:pr-6">

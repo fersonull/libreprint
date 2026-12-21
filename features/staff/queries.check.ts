@@ -19,6 +19,10 @@ console.assert(overview.upNext.every((t) => t.status === "queued" || t.status ==
 console.assert(overview.recentlyDone.every((t) => t.status === "done"), "recently done holds only finished tickets");
 console.assert(overview.daily.length === 7, "seven days of history");
 
+const recorded = listTickets({ history: true, pageSize: null });
+console.assert(recorded.total >= all.total && all.rows.every((t) => !t.deleted), "history only adds deleted orders");
+console.assert(Object.values(countTicketsByStatus(true)).reduce((a, b) => a + b, 0) === recorded.total, "history counts add up too");
+
 console.log("staff queries ok", { tickets: all.total, counts });
 
 const { pageWindow } = await import("@/shared/lib/utils");

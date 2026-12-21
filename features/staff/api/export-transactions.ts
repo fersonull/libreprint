@@ -20,10 +20,10 @@ export async function GET(request: Request) {
     sorts: TRANSACTION_SORTS,
     sort: "newest",
   });
-  const { rows } = listTickets({ ...params, pageSize: null });
+  const { rows } = listTickets({ ...params, pageSize: null, history: true });
   const lines = [
     ["Ticket", "Client", "Created", "Documents", "Copies", "Status"],
-    ...rows.map((r) => [r.ticket_code, r.client_name, new Date(r.created_at).toISOString(), r.file_names.replaceAll("\n", ", "), r.copies, r.status]),
+    ...rows.map((r) => [r.ticket_code, r.deleted ? "Deleted" : r.client_name, new Date(r.created_at).toISOString(), r.file_names.replaceAll("\n", ", "), r.copies, r.status]),
   ];
   return new Response(lines.map((line) => line.map(csvCell).join(",")).join("\r\n"), {
     headers: {
