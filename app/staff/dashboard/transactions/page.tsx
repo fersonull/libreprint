@@ -12,5 +12,5 @@ export default async function TransactionsPage({
     sorts: TRANSACTION_SORTS,
     sort: "newest",
   });
-  return <TransactionsTable list={listTickets(params)} counts={countTicketsByStatus()} filter={params.filter} sort={params.sort} />;
+  return <TransactionsTable list={listTickets({ ...params, history: true })} counts={countTicketsByStatus(true)} filter={params.filter} sort={params.sort} />;
 }

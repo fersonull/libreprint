@@ -73,7 +73,7 @@ export function CleanupDialog() {
         <AlertDialogHeader>
           <AlertDialogTitle>Delete old orders</AlertDialogTitle>
           <AlertDialogDescription>
-            Removes finished and cancelled orders and their documents for good. Orders still waiting or printing are kept.
+            Removes finished and cancelled orders and their documents for good. Orders still waiting or printing are kept. Counts stay in Transactions, without names.
           </AlertDialogDescription>
         </AlertDialogHeader>
         <SegmentedToggle

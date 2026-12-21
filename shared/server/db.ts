@@ -154,6 +154,22 @@ function initSchema(db: DatabaseAdapter) {
     CREATE INDEX IF NOT EXISTS idx_print_files_status ON print_files(status);
     CREATE INDEX IF NOT EXISTS idx_tickets_created_at ON tickets(created_at DESC);
 
+    -- What stays of a deleted document, for true totals (features/staff/records.ts). Nothing personal.
+    CREATE TABLE IF NOT EXISTS print_records (
+      id TEXT PRIMARY KEY,
+      ticket_id TEXT NOT NULL,
+      ticket_code TEXT NOT NULL,
+      ordered_at INTEGER NOT NULL,
+      printed_at INTEGER,
+      status TEXT NOT NULL,
+      copies INTEGER NOT NULL,
+      pages TEXT,
+      color_mode TEXT,
+      paper_size TEXT,
+      double_sided INTEGER
+    );
+    CREATE INDEX IF NOT EXISTS idx_print_records_ordered_at ON print_records(ordered_at);
+
     -- Browsers asking to be told when a ticket starts printing or is ready.
     CREATE TABLE IF NOT EXISTS push_subscriptions (
       endpoint TEXT NOT NULL,
