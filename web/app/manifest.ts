@@ -4,5 +4,10 @@ import manifest from "@/app/manifest";
 export const dynamic = "force-static";
 
 export default function siteManifest(): MetadataRoute.Manifest {
-  return { ...manifest(), start_url: "/" };
+  const base = manifest();
+  return {
+    ...base,
+    start_url: "/",
+    share_target: base.share_target ? { ...base.share_target, action: "/share-target?site=1" } : undefined,
+  };
 }

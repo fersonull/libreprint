@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {
   PRINTABLE_ACCEPT_ATTRIBUTE,
   PRINTABLE_FILE_TYPES,
+  PRINTABLE_SHARE_ACCEPT,
   getFileExtension,
   getPreviewKind,
   getPrintableFileInfo,
@@ -51,7 +52,11 @@ for (const ext of expectedAllowed) {
   assert.ok(isPrintableFile(`sample${ext}`), `expected ${ext} to be allowed`);
   assert.ok(isPrintableFile(`report.v2${ext.toUpperCase()}`), `expected uppercase multi-dot ${ext} to be allowed`);
   assert.ok(PRINTABLE_ACCEPT_ATTRIBUTE.split(",").includes(ext), `expected ${ext} in accept attribute`);
+  assert.ok(PRINTABLE_SHARE_ACCEPT.includes(ext), `expected ${ext} in share target accept list`);
 }
+assert.ok(PRINTABLE_SHARE_ACCEPT.includes("image/*"));
+assert.ok(PRINTABLE_SHARE_ACCEPT.includes("application/pdf"));
+assert.ok(PRINTABLE_SHARE_ACCEPT.includes("text/plain"));
 
 const expectedRejected = [
   "flyer.psd",

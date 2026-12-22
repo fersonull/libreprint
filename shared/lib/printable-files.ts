@@ -62,6 +62,17 @@ export const PRINTABLE_FILE_TYPES: Record<string, PrintableFileInfo> = {
 /** Value for `<input type="file" accept={...}>`. */
 export const PRINTABLE_ACCEPT_ATTRIBUTE = Object.keys(PRINTABLE_FILE_TYPES).join(",");
 
+/** Extensions and MIME types for Web Share Target in `manifest.webmanifest`. */
+export const PRINTABLE_SHARE_ACCEPT: string[] = [
+  ...Object.keys(PRINTABLE_FILE_TYPES),
+  "image/*",
+  ...new Set(
+    Object.values(PRINTABLE_FILE_TYPES)
+      .filter((info) => info.kind !== "image")
+      .map((info) => info.mime)
+  ),
+];
+
 /** Returns lowercase dotted extension (e.g. ".docx"), or "" for dotfiles / extensionless names. */
 export function getFileExtension(fileName: string): string {
   const dot = fileName.lastIndexOf(".");

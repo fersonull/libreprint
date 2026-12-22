@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { PRINTABLE_SHARE_ACCEPT } from "@/shared/lib/printable-files";
 
 // Lets phones install the site; iPhones only allow push notifications for installed web apps.
 export default function manifest(): MetadataRoute.Manifest {
@@ -17,5 +18,18 @@ export default function manifest(): MetadataRoute.Manifest {
       { src: "/icon-maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
       { src: "/apple-icon.png", sizes: "180x180", type: "image/png" },
     ],
+    share_target: {
+      action: "/share-target",
+      method: "POST",
+      enctype: "multipart/form-data",
+      params: {
+        files: [
+          {
+            name: "files",
+            accept: PRINTABLE_SHARE_ACCEPT,
+          },
+        ],
+      },
+    },
   };
 }
