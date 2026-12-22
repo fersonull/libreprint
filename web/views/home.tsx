@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, MapPin, RotateCw, Search, Settings, X } from "lucide-react";
+import { ArrowRight, FileUp, MapPin, RotateCw, Search, Settings, X } from "lucide-react";
 import { EmptyState } from "@/shared/components/empty-state";
 import { UnpluggedPrinter } from "@/shared/components/illustrations";
 import { InstallCta } from "@/shared/components/install-cta";
@@ -11,6 +11,7 @@ import { Button } from "@/shared/components/ui/button";
 import { Input } from "@/shared/components/ui/input";
 import { Skeleton } from "@/shared/components/ui/skeleton";
 import { useI18n } from "@/shared/lib/i18n";
+import { clearSharedFiles, peekSharedFiles, stripSharedQuery } from "@/shared/lib/shared-files";
 import { cn } from "@/shared/lib/utils";
 import { PullToRefresh } from "../pull-to-refresh";
 import { refreshShops, useLastShop, useNewShops, useOnline, useShopList } from "../shop";
@@ -122,11 +123,27 @@ export function HomeView() {
   useNewShops();
   const { visible, asked } = useShopList();
   const [query, setQuery] = useState("");
+  const [sharedFiles, setSharedFiles] = useState<File[]>([]);
   const shops = [...visible].sort((a, b) => Number(b.id === last) - Number(a.id === last));
   const needle = query.trim().toLowerCase();
   const filtered = needle
     ? shops.filter((s) => s.name.toLowerCase().includes(needle) || s.area.toLowerCase().includes(needle))
     : shops;
+
+  useEffect(() => {
+    const sync = () => {
+      if (document.visibilityState !== "visible") return;
+      void peekSharedFiles().then(setSharedFiles);
+      stripSharedQuery();
+    };
+    sync();
+    window.addEventListener("focus", sync);
+    document.addEventListener("visibilitychange", sync);
+    return () => {
+      window.removeEventListener("focus", sync);
+      document.removeEventListener("visibilitychange", sync);
+    };
+  }, []);
 
   return (
     <div className="min-h-dvh text-foreground">
@@ -157,6 +174,40 @@ export function HomeView() {
             {t("howto_new")}
           </Link>
         </div>
+
+        {sharedFiles.length > 0 && (
+          <aside
+            aria-label={
+              sharedFiles.length === 1
+                ? t("share_ready_one")
+                : t("share_ready_other").replace("{n}", String(sharedFiles.length))
+            }
+            className="mb-4 flex items-center gap-3 rounded-2xl bg-card py-3 pr-2 pl-4 ring-1 ring-inset ring-paint/45"
+          >
+            <FileUp className="size-5 shrink-0 text-paint-ink" aria-hidden="true" />
+            <div className="min-w-0 flex-1">
+              <p className="text-sm font-semibold text-foreground">
+                {sharedFiles.length === 1
+                  ? t("share_ready_one")
+                  : t("share_ready_other").replace("{n}", String(sharedFiles.length))}
+              </p>
+              <p className="text-[13px] text-pretty text-muted-foreground">{t("share_pick_shop")}</p>
+            </div>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              className="size-10 shrink-0 text-muted-foreground"
+              aria-label={t("share_dismiss")}
+              onClick={() => {
+                setSharedFiles([]);
+                void clearSharedFiles();
+              }}
+            >
+              <X className="size-4" aria-hidden="true" />
+            </Button>
+          </aside>
+        )}
 
         {shops.length >= 5 && (
           <div className="relative mb-4">

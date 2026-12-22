@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState, useRef } from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { X, AlertCircle, Ticket as TicketIcon } from "lucide-react";
 import { useI18n } from "@/shared/lib/i18n";
 import { shopFetch, useShop } from "@/shared/lib/shop";
@@ -25,6 +25,7 @@ import { SheetPreview } from "./sheet-preview";
 import { clearDraft, loadDraft, saveDraft } from "./draft";
 import { MAX_CONTACT_LENGTH, MAX_FILE_SIZE_BYTES, MAX_TOTAL_UPLOAD_BYTES, RETENTION_DAYS } from "./limits";
 import { isPrintableFile, PRINTABLE_ACCEPT_ATTRIBUTE } from "@/shared/lib/printable-files";
+import { consumeSharedFiles, stripSharedQuery } from "@/shared/lib/shared-files";
 
 export type PaperSize = "Short (Letter)" | "A4" | "Long (Legal)" | "A3";
 export type Orientation = "portrait" | "landscape";
@@ -43,6 +44,7 @@ export interface UploadFileItem {
 
 export function UploadForm() {
   const router = useRouter();
+  const pathname = usePathname();
   const shop = useShop();
   const { t } = useI18n();
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -61,43 +63,11 @@ export function UploadForm() {
   const [confirmClearOpen, setConfirmClearOpen] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
-  // What was typed and chosen survives a refresh, and is not shown to the next shop.
-  const [restored, setRestored] = useState(false);
-  useEffect(() => {
-    let alive = true;
-    loadDraft(shop.id).then((draft) => {
-      if (!alive) return;
-      if (draft) {
-        // Only into a form still untouched, so a fast typist is not overwritten.
-        setClientName((name) => name || draft.clientName);
-        setContact((now) => now || draft.contact);
-        setFileList((list) => (list.length > 0 ? list : draft.files));
-        setSelectedId((id) => id ?? draft.selectedId);
-      }
-      setRestored(true);
-    });
-    return () => {
-      alive = false;
-    };
-  }, [shop.id]);
-
-  useEffect(() => {
-    if (!restored) return;
-    const wait = setTimeout(() => {
-      if (fileList.length === 0 && !clientName.trim() && !contact.trim()) void clearDraft(shop.id);
-      else void saveDraft(shop.id, { clientName, contact, files: fileList, selectedId });
-    }, 400);
-    return () => clearTimeout(wait);
-  }, [restored, shop.id, clientName, contact, fileList, selectedId]);
-
-  const handleFiles = (incomingFiles: FileList | null) => {
-    if (!incomingFiles || incomingFiles.length === 0) return;
-    setErrorMessage(null);
-
+  const prepareIncomingFiles = (incomingFiles: FileList | File[], existing: UploadFileItem[]) => {
     const validItems: UploadFileItem[] = [];
     const rejected: string[] = [];
     const errors: string[] = [];
-    let totalSize = fileList.reduce((total, item) => total + item.file.size, 0);
+    let totalSize = existing.reduce((total, item) => total + item.file.size, 0);
 
     Array.from(incomingFiles).forEach((file) => {
       if (!isPrintableFile(file.name)) {
@@ -105,7 +75,10 @@ export function UploadForm() {
         return;
       }
 
-      if (fileList.some((existing) => existing.file.name === file.name && existing.file.size === file.size)) return;
+      const duplicate =
+        existing.some((item) => item.file.name === file.name && item.file.size === file.size) ||
+        validItems.some((item) => item.file.name === file.name && item.file.size === file.size);
+      if (duplicate) return;
       if (file.size > MAX_FILE_SIZE_BYTES) {
         errors.push(t("file_size_limit"));
         return;
@@ -132,13 +105,79 @@ export function UploadForm() {
     if (rejected.length > 0) {
       errors.push(t("unsupported_files").replace("{files}", rejected.join(", ")));
     }
-    if (errors.length > 0) setErrorMessage([...new Set(errors)].join(" "));
+    return { validItems, error: errors.length > 0 ? [...new Set(errors)].join(" ") : null };
+  };
+
+  const handleFiles = (incomingFiles: FileList | File[] | null, baseList?: UploadFileItem[]) => {
+    if (!incomingFiles || incomingFiles.length === 0) return;
+    setErrorMessage(null);
+
+    const { validItems, error } = prepareIncomingFiles(incomingFiles, baseList ?? fileList);
+    if (error) setErrorMessage(error);
 
     if (validItems.length > 0) {
       setFileList((prev) => [...prev, ...validItems]);
       setSelectedId(validItems[0].id);
     }
   };
+
+  const handleFilesRef = useRef(handleFiles);
+  useEffect(() => {
+    handleFilesRef.current = handleFiles;
+  });
+
+  // What was typed and chosen survives a refresh, and is not shown to the next shop.
+  const [restored, setRestored] = useState(false);
+  useEffect(() => {
+    let alive = true;
+    Promise.all([loadDraft(shop.id), consumeSharedFiles()]).then(([draft, shared]) => {
+      if (!alive) return;
+      const baseFiles = draft?.files ?? [];
+      if (draft) {
+        // Only into a form still untouched, so a fast typist is not overwritten.
+        setClientName((name) => name || draft.clientName);
+        setContact((now) => now || draft.contact);
+        setFileList((list) => (list.length > 0 ? list : draft.files));
+        setSelectedId((id) => id ?? draft.selectedId);
+      }
+      if (shared.length > 0) {
+        handleFilesRef.current(shared, baseFiles);
+      }
+      stripSharedQuery();
+      setRestored(true);
+    });
+    return () => {
+      alive = false;
+    };
+  }, [shop.id]);
+
+  // Picks up files shared into the app while this upload view stayed mounted behind another tab.
+  useEffect(() => {
+    if (!restored || pathname !== "/upload") return;
+    const pull = () => {
+      if (document.visibilityState !== "visible") return;
+      void consumeSharedFiles().then((shared) => {
+        if (shared.length > 0) handleFilesRef.current(shared);
+        stripSharedQuery();
+      });
+    };
+    pull();
+    window.addEventListener("focus", pull);
+    document.addEventListener("visibilitychange", pull);
+    return () => {
+      window.removeEventListener("focus", pull);
+      document.removeEventListener("visibilitychange", pull);
+    };
+  }, [restored, pathname, shop.id]);
+
+  useEffect(() => {
+    if (!restored) return;
+    const wait = setTimeout(() => {
+      if (fileList.length === 0 && !clientName.trim() && !contact.trim()) void clearDraft(shop.id);
+      else void saveDraft(shop.id, { clientName, contact, files: fileList, selectedId });
+    }, 400);
+    return () => clearTimeout(wait);
+  }, [restored, shop.id, clientName, contact, fileList, selectedId]);
 
   const handleDragOver = (e: React.DragEvent) => {
     e.preventDefault();
